@@ -10,7 +10,11 @@ Itens sem marca são do Walter. Novas entradas entram em *Não lançado* até vi
 
 ## Não lançado
 
-(nada ainda)
+- **[abfa]** Cotas de IA dizem quando a cota acaba no ritmo atual. Com o uso mais de 10 pontos acima do ritmo uniforme e
+  a projeção estourando antes da renovação, o cartão troca "acima do ritmo" por "nesse ritmo, acaba em 1h 20m". Ao passar
+  o mouse, cada janela mostra o dia e a hora em que acaba ou quanto terá sido usado na renovação. A conta extrapola o uso
+  desde o início da janela (`src/lib/pace.ts`, com testes) e só começa depois de 15 min de janela, para um único pedido
+  no começo não projetar um estouro. Ideia do PhoneBox (`ersinkoc/phonebox`, MIT).
 
 ## 1.8.2 · 19/12/2026
 
