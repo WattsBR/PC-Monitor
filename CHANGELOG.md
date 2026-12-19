@@ -10,7 +10,19 @@ Itens sem marca são do Walter. Novas entradas entram em *Não lançado* até vi
 
 ## Não lançado
 
-(nada ainda)
+- **[abfa]** Mais proteção contra outros sites abertos no navegador (README, *Pareamento e privacidade*). Ideias do
+  PhoneBox (`ersinkoc/phonebox`, MIT).
+  - **DNS rebinding em todo pedido**: antes só "este PC" conferia o nome do endereço. Agora o servidor só atende
+    `localhost`, os IPs do PC, o nome do PC (com ou sem `.local`, `.lan`…) e nomes `*.ts.net`. Outro nome recebe 421.
+    Nomes extras vão em `PCMON_HOSTS` (`server/auth.mjs`, `createHostCheck`).
+  - **`Sec-Fetch-Site`**: a API recusa o que o navegador marca como vindo de outro site, inclusive leituras (antes só as
+    ações eram conferidas, pelo `Origin`). A bandeja do Windows não manda o cabeçalho e continua passando.
+  - **Nada de abrir o painel dentro de outra página**: `X-Frame-Options: DENY` e `frame-ancestors 'none'` em toda
+    resposta, contra um site que cubra os botões *Forçar* ou de pareamento. Também `Cross-Origin-Resource-Policy:
+    same-origin`, e o stream de dados passou a `no-store`.
+  - **Cookie `__Host-pcm_key`** para quem pareia pelo endereço seguro (https). Os aparelhos pareados antes seguem
+    funcionando com o cookie antigo. Pela rede de casa (http) o nome não muda, porque o navegador só aceita o prefixo em
+    https. *Desparear* apaga os dois.
 
 ## 1.8.2 · 19/12/2026
 
