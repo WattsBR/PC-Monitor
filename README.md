@@ -168,6 +168,21 @@ O token do Claude é só lido: nunca é renovado, gravado ou enviado a outro lug
 use o Claude Code uma vez para renová-lo. O endpoint não é documentado e pode mudar. A marca em cada barra é o
 **ritmo uniforme** (quanto já teria sido usado se o consumo fosse constante até a renovação).
 
+## PC Monitor com PhoneBox
+
+Há também uma versão não oficial com outro motor: o [PhoneBox](https://github.com/ersinkoc/phonebox), de Ersin Koç
+(licença MIT), com a aparência e o nome do PC Monitor. Ela traz o que o PhoneBox faz:
+
+- aprovações do Claude Code, sessões de vários agentes e cotas de vários provedores;
+- controle de música e volume, e atalhos;
+- um editor de páginas com 167 widgets.
+
+Ela se atualiza sozinha a cada versão nova do PhoneBox. Fica no fork
+[buenofleury/phonebox](https://github.com/buenofleury/phonebox), roda em paralelo com este PC Monitor e não o
+substitui: os avisos com a tela apagada continuam sendo deste.
+
+Instalação, diferenças, Tailscale com os dois e como a skin funciona: [docs/PHONEBOX.md](docs/PHONEBOX.md).
+
 ## Rodar
 
 ```

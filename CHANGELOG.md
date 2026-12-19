@@ -10,7 +10,11 @@ Itens sem marca são do Walter. Novas entradas entram em *Não lançado* até vi
 
 ## Não lançado
 
-(nada ainda)
+- **[abfa]** Documentação do **PC Monitor com PhoneBox**: uma versão não oficial do
+  [PhoneBox](https://github.com/ersinkoc/phonebox) (Ersin Koç, MIT) com a aparência e o nome do PC Monitor, mantida no
+  fork [buenofleury/phonebox](https://github.com/buenofleury/phonebox). Nova seção no `README.md` e novo
+  `docs/PHONEBOX.md`, com créditos, instalação, diferenças, Tailscale com os dois, limites e o robô que publica cada
+  versão nova do PhoneBox. Nada muda no PC Monitor em si.
 
 ## 1.8.2 · 19/12/2026
 
