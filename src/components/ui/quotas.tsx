@@ -2,6 +2,7 @@ import * as React from "react";
 import { Sparkles } from "lucide-react";
 import { Card, CardHeader, CardLabel } from "@/components/ui/card";
 import { useTip } from "@/components/ui/charts";
+import { quotaPace } from "@/lib/pace";
 import { clamp, cn, duration, num } from "@/lib/utils";
 import type { Quota, QuotaWindow, Tick } from "@/types";
 
@@ -18,24 +19,25 @@ const since = (t?: number) => {
   return `em ${new Date(t).toLocaleDateString("pt-BR")}`;
 };
 
-/** How far into the window we are, so usage can be compared with an even pace. */
-function pace(w: QuotaWindow, now: number) {
-  if (!w.resetsAt || !w.windowMin) return null;
-  const len = w.windowMin * 60_000;
-  return clamp(((now - (w.resetsAt - len)) / len) * 100);
-}
-
 function WindowRow({ w, now, compact, stale }: { w: QuotaWindow; now: number; compact?: boolean; stale?: boolean }) {
   const tip = useTip();
   const renewed = !!w.resetsAt && w.resetsAt <= now;
   const used = renewed ? 0 : w.used;
-  const expected = renewed ? null : pace(w, now);
+  const p = renewed ? null : quotaPace(w, now);
+  const expected = p?.expected ?? null;
   const delta = expected == null ? null : used - expected;
+  const ahead = delta != null && delta > 10;
   const status =
     renewed ? { text: "renovada", color: "var(--c-green)" }
     : used >= 95 ? { text: "no limite", color: "var(--c-orange)" }
-    : delta != null && delta > 10 ? { text: "acima do ritmo", color: "var(--c-amber)" }
+    : ahead && p?.fullAt ? { text: `nesse ritmo, acaba em ${duration((p.fullAt - now) / 1000)}`, color: "var(--c-amber)" }
+    : ahead ? { text: "acima do ritmo", color: "var(--c-amber)" }
     : { text: "no ritmo", color: "var(--c-green)" };
+  const forecast =
+    !p || used >= 100 ? null
+    : p.fullAt ? { label: "Nesse ritmo, acaba", value: new Date(p.fullAt).toLocaleString("pt-BR", { weekday: "short", hour: "2-digit", minute: "2-digit" }) }
+    : p.projected != null ? { label: "Nesse ritmo, na renovação", value: `${num(p.projected, 0)}%` }
+    : null;
   const color = usedColor(used);
 
   return (
@@ -46,6 +48,7 @@ function WindowRow({ w, now, compact, stale }: { w: QuotaWindow; now: number; co
         rows: [
           { label: "Usado", value: `${num(used, 0)}%`, color },
           ...(expected != null ? [{ label: "Ritmo uniforme", value: `${num(expected, 0)}%` }] : []),
+          ...(forecast ? [forecast] : []),
           ...(w.resetsAt ? [{ label: renewed ? "Renovou" : "Renova", value: new Date(w.resetsAt).toLocaleString("pt-BR", { weekday: "short", hour: "2-digit", minute: "2-digit" }) }] : []),
         ],
       })}
@@ -135,7 +138,8 @@ export function QuotasCard({ t, className }: { t: Tick; className?: string }) {
         <p className="text-sm text-muted-foreground">Indisponível.</p>
       )}
       <p className="mt-auto text-[11px] leading-relaxed text-muted-foreground">
-        A marca na barra é o ritmo uniforme: à esquerda dela, sobra cota até a renovação. Claude: login do Claude Code, consultado a cada 3 min.
+        A marca na barra é o ritmo uniforme: à esquerda dela, sobra cota até a renovação. Bem acima dele, o cartão diz
+        quando a cota acaba se o uso continuar no mesmo ritmo. Claude: login do Claude Code, consultado a cada 3 min.
         Codex: último registro local do Codex CLI, atualizado quando você o usa.
       </p>
     </Card>
