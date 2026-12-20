@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { clientIp, createAuth } from "./auth.mjs";
+import { clientIp, createAuth, createHostCheck, crossSite, hostOf } from "./auth.mjs";
 
 /** A minimal stand-in for http.IncomingMessage: only what auth.mjs reads. */
 const req = (ip, host, headers = {}) => ({ socket: { remoteAddress: ip }, headers: { host, ...headers } });
@@ -91,9 +91,32 @@ describe("pairing", () => {
     const served = (headers = {}) => ({ ...req("127.0.0.1", "fleury-amd.tail7be203.ts.net", { "x-forwarded-for": "100.111.117.35", ...headers }), viaTailscale: true });
     const r = auth.pair(served(), auth.startPairing().code, "iPhone (Tela de Início)");
     expect(r.device.ip).toBe("100.111.117.35");
-    expect(r.cookie).toMatch(/; Secure$/);
+    expect(r.cookie).toMatch(/^__Host-pcm_key=[\w-]+; Path=\/; HttpOnly; Secure; SameSite=Strict;/);
+    expect(r.cookie).not.toMatch(/Domain/i);
     expect(auth.identify(served({ cookie: cookieOf(r.cookie) }))?.device?.name).toBe("iPhone (Tela de Início)");
-    expect(auth.pair(phone(), auth.startPairing().code, "LAN").cookie).not.toMatch(/Secure/);
+    const lan = auth.pair(phone(), auth.startPairing().code, "LAN").cookie;
+    expect(lan).toMatch(/^pcm_key=/); // __Host- exige https: pelo http da rede de casa o navegador o recusaria
+    expect(lan).not.toMatch(/Secure/);
+  });
+
+  test("a cookie from before the __Host- prefix still works, and the live one wins over a revoked one", () => {
+    const auth = createAuth(dir);
+    const served = (headers = {}) => ({ ...req("127.0.0.1", "pc.tail7be203.ts.net", { "x-forwarded-for": "100.111.117.35", ...headers }), viaTailscale: true });
+    const old = auth.pair(served(), auth.startPairing().code, "antigo");
+    const legacy = cookieOf(old.cookie).replace("__Host-", ""); // como a 1.8 gravava pelo https
+    expect(auth.identify(served({ cookie: legacy }))?.device?.name).toBe("antigo");
+    // pareou de novo sem desparear: o navegador manda os dois, o antigo (revogado) primeiro
+    auth.revoke(old.device.id);
+    const fresh = auth.pair(served(), auth.startPairing().code, "novo");
+    expect(auth.identify(served({ cookie: `${legacy}; ${cookieOf(fresh.cookie)}` }))?.device?.name).toBe("novo");
+  });
+
+  test("unpairing clears the cookie; over https both names, with Secure", () => {
+    const auth = createAuth(dir);
+    expect(auth.clearCookies(phone())).toEqual(["pcm_key=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0"]);
+    const viaTs = auth.clearCookies({ ...phone(), viaTailscale: true });
+    expect(viaTs.map(cookieOf)).toEqual(["__Host-pcm_key=", "pcm_key="]);
+    for (const c of viaTs) expect(c).toMatch(/Max-Age=0; Secure$/);
   });
 
   test("paired devices survive a server restart; a pending code does not", () => {
@@ -157,6 +180,58 @@ describe("pairing", () => {
     auth.pair(phone(), auth.startPairing().code, "A");
     expect(auth.identify(phone({ cookie: "pcm_key=abc" }))).toBeNull();
     expect(auth.identify(phone({ cookie: `pcm_key=${"x".repeat(43)}` }))).toBeNull();
+  });
+});
+
+describe("Host aceito (DNS rebinding)", () => {
+  const check = (opts = {}) => createHostCheck({ hostname: "DESKTOP-ABC", addresses: () => ["127.0.0.1", "::1", "192.168.0.117", "100.87.240.64", "fe80::1"], extra: "", ...opts });
+  const h = (host) => ({ headers: { host } });
+
+  test("localhost, this PC's IPs and its name pass", () => {
+    const ok = check();
+    for (const host of ["localhost:5050", "127.0.0.1:5050", "[::1]:5050", "192.168.0.117:5050", "100.87.240.64", "[fe80::1]:5050",
+      "desktop-abc:5050", "DESKTOP-ABC.local:5050", "desktop-abc.lan", "desktop-abc.home.arpa", "localhost.:5173"]) {
+      expect(ok(h(host)), host).toBe(true);
+    }
+  });
+
+  test("Tailscale names (*.ts.net) pass: MagicDNS and the secure address", () => {
+    expect(check()(h("fleury-amd.tail7be203.ts.net"))).toBe(true);
+    expect(check()(h("fleury-amd.tail7be203.ts.net:5050"))).toBe(true);
+  });
+
+  test("a rebinding name, another machine's IP or a look-alike name is refused", () => {
+    const ok = check();
+    for (const host of ["evil.example:5050", "192.168.0.50:5050", "desktop-abc.evil.example", "ts.net.evil.example",
+      "localhost.evil.example", "", "[::2]:5050", "192.168.0.117.nip.io"]) {
+      expect(ok(h(host)), host).toBe(false);
+    }
+    expect(ok({ headers: {} })).toBe(false);
+  });
+
+  test("PCMON_HOSTS adds names", () => {
+    const ok = check({ extra: "meupc.casa, Outro.Nome." });
+    expect(ok(h("meupc.casa:5050"))).toBe(true);
+    expect(ok(h("outro.nome"))).toBe(true);
+    expect(ok(h("terceiro.nome"))).toBe(false);
+  });
+
+  test("hostOf strips the port and the trailing dot", () => {
+    expect(hostOf(h("PC.Local.:5050"))).toBe("pc.local");
+    expect(hostOf(h("[::1]:5050"))).toBe("[::1]");
+  });
+});
+
+describe("Sec-Fetch-Site", () => {
+  const r = (site) => ({ headers: site == null ? {} : { "sec-fetch-site": site } });
+  test("the page itself, a typed address and non-browser clients pass", () => {
+    expect(crossSite(r("same-origin"))).toBe(false);
+    expect(crossSite(r("none"))).toBe(false);
+    expect(crossSite(r(undefined))).toBe(false); // a bandeja do Windows não manda
+  });
+  test("another site, even another port of this PC, is cross-site", () => {
+    expect(crossSite(r("cross-site"))).toBe(true);
+    expect(crossSite(r("same-site"))).toBe(true);
   });
 });
 

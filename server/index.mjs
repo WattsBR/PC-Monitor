@@ -7,7 +7,7 @@ import path from "node:path";
 import readline from "node:readline";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { clientIp, createAuth } from "./auth.mjs";
+import { clientIp, createAuth, createHostCheck, crossSite } from "./auth.mjs";
 import { startQuotas } from "./quotas.mjs";
 import { startPing } from "./ping.mjs";
 import { createProcessControl } from "./processes.mjs";
@@ -33,6 +33,7 @@ const VERSION = (() => {
 })();
 
 const auth = createAuth(DATA_DIR);
+const allowedHost = createHostCheck();
 const quotas = startQuotas(DATA_DIR, () => {});
 const ping = startPing({
   host: process.env.PING_HOST ?? "1.1.1.1",
@@ -227,7 +228,7 @@ async function api(req, res, pathname) {
   if (pathname === "/api/forget" && req.method === "POST" && who?.device) {
     auth.revoke(who.device.id);
     dropDevice(who.device.id);
-    return json(res, 200, { ok: true }, { "set-cookie": auth.clearCookie });
+    return json(res, 200, { ok: true }, { "set-cookie": auth.clearCookies(req) });
   }
 
   if (!who) return json(res, 401, { error: "Aparelho não pareado." });
@@ -271,7 +272,7 @@ async function api(req, res, pathname) {
   }
 
   if (pathname === "/api/stream") {
-    res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache", connection: "keep-alive" });
+    res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store", connection: "keep-alive" });
     res.write(`retry: 2000\nevent: snapshot\ndata: ${JSON.stringify(snapshot())}\n\n`);
     clients.set(res, { ip: clientIp(req), since: Date.now(), deviceId: who.device?.id ?? null });
     req.on("close", () => clients.delete(res));
@@ -359,8 +360,21 @@ function handle(req, res) {
   try { pathname = new URL(req.url, "http://x").pathname; } catch { return res.writeHead(400).end(); } // e.g. "GET http://[/"
   res.setHeader("x-content-type-options", "nosniff");
   res.setHeader("referrer-policy", "no-referrer");
+  // O painel nunca abre dentro de outra página: um site não pode cobrir o botão "Forçar" ou o pareamento com outro botão.
+  res.setHeader("x-frame-options", "DENY");
+  res.setHeader("content-security-policy", "frame-ancestors 'none'");
+  // Arquivos e respostas daqui só servem para a própria página: outro site não os carrega nem como imagem ou script.
+  res.setHeader("cross-origin-resource-policy", "same-origin");
+
+  // DNS rebinding: só nomes e IPs deste PC (auth.mjs, createHostCheck).
+  if (!allowedHost(req)) {
+    res.writeHead(421, { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" });
+    return res.end("PC Monitor: endereço não reconhecido. Abra pelo IP do PC ou pelo endereço mostrado em \"Parear aparelho\". "
+      + "Para usar outro nome da sua rede, inclua-o em PCMON_HOSTS.");
+  }
 
   if (pathname.startsWith("/api/")) {
+    if (crossSite(req)) return json(res, 403, { error: "Origem não permitida." });
     api(req, res, pathname).catch((e) => { console.error(e); if (!res.headersSent) json(res, 500, { error: "Erro interno." }); });
     return;
   }
