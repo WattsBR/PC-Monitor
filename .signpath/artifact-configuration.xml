@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Configuração de artefato da SignPath para o PC Monitor (cole no projeto, em SignPath.io →
+  Projects → PC-Monitor → Artifact Configurations). Fica aqui para versionar o que é assinado.
+
+  O GitHub entrega o MSI dentro de um .zip (actions/upload-artifact). A SignPath assina, numa
+  passada só: PCMonitor.exe e server\agent.ps1 dentro do MSI, depois o próprio MSI.
+  node.exe NÃO é assinado aqui: é o binário oficial do Node.js, já assinado pela OpenJS Foundation.
+
+  O parâmetro "version" vem do workflow (.github/workflows/release.yml) no formato X.Y.Z.0 e
+  garante que o PCMonitor.exe assinado é o daquela versão.
+
+  Ao colar, use o editor da SignPath para validar. Se ele não aceitar os caminhos com **/,
+  troque pelos caminhos que ele mostrar para os arquivos dentro do MSI.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <msi-file path="PCMonitor-*-x64.msi">
+      <pe-file path="**/PCMonitor.exe" product-name="PC Monitor" product-version="${version}">
+        <authenticode-sign />
+      </pe-file>
+      <powershell-file path="**/server/agent.ps1">
+        <authenticode-sign />
+      </powershell-file>
+      <authenticode-sign />
+    </msi-file>
+  </zip-file>
+</artifact-configuration>

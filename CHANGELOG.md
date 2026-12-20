@@ -10,6 +10,13 @@ Itens sem marca são do Walter. Novas entradas entram em *Não lançado* até vi
 
 ## Não lançado
 
+- Licença MIT (`LICENSE`).
+- Instalador assinado digitalmente: o workflow *Release assinada* gera o MSI no GitHub Actions, pede a assinatura à
+  SignPath Foundation (PCMonitor.exe, agent.ps1 e o MSI), confere as assinaturas e cria a release como rascunho. Sem
+  assinatura, o Controle Inteligente de Aplicativos do Windows bloqueia o PCMonitor.exe. Passo a passo em
+  `docs/assinatura-digital.md`.
+- README: seções *Code signing policy* e *Privacidade*; publicação de versões passa a ser pela tag `vX.Y.Z`.
+- Política de privacidade (em inglês) na página do projeto: `docs/privacy.html`.
 - **[abfa]** Cotas de IA dizem quando a cota acaba no ritmo atual. Com o uso mais de 10 pontos acima do ritmo uniforme e
   a projeção estourando antes da renovação, o cartão troca "acima do ritmo" por "nesse ritmo, acaba em 1h 20m". Ao passar
   o mouse, cada janela mostra o dia e a hora em que acaba ou quanto terá sido usado na renovação. A conta extrapola o uso

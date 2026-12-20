@@ -17,6 +17,9 @@ Baixe o instalador **[PCMonitor-1.8.2-x64.msi](https://github.com/WattsBR/PC-Mon
 Da 1.6.0 em diante, o PC Monitor avisa quando sai uma versão nova e a instala com um clique (veja [Atualizações](#atualizações)).
 Quem tem uma versão anterior precisa instalar a 1.6.0 manualmente uma vez.
 
+O instalador é assinado digitalmente; veja a [Code signing policy](#code-signing-policy) e a
+[Privacy Policy](https://wattsbr.github.io/PC-Monitor/privacy.html).
+
 ## Pareamento e privacidade
 
 No próprio PC (`localhost`) o painel abre direto. **Qualquer outro aparelho precisa ser pareado uma vez**: o PC mostra
@@ -139,8 +142,12 @@ Ao clicar em **Instalar agora**:
 Nada é instalado sem um clique de alguém no PC. A consulta ao GitHub não envia dados do PC: o GitHub vê só o IP e a
 versão instalada (no `User-Agent`). O log da instalação fica em `%LOCALAPPDATA%\PC Monitor\updates\install-<versão>.log`.
 
-**Para publicar uma versão** que os PCs encontrem: crie a release no GitHub com a tag `vX.Y.Z`, sem marcar *pre-release*,
-e anexe **um único** `PCMonitor-X.Y.Z-x64.msi` da mesma versão (`npm run msi`). Rascunhos e *pre-releases* são ignorados.
+**Para publicar uma versão** que os PCs encontrem: aumente `version` no `package.json`, faça o commit na `main` e envie a
+tag `vX.Y.Z` (`git tag vX.Y.Z && git push origin vX.Y.Z`). O workflow [Release assinada](.github/workflows/release.yml)
+gera o MSI, pede a assinatura à SignPath (aprove o pedido no site da SignPath), confere as assinaturas e cria a release
+como **rascunho** com **um único** `PCMonitor-X.Y.Z-x64.msi` assinado. Confira o rascunho e clique em *Publish release*,
+sem marcar *pre-release*. Rascunhos e *pre-releases* são ignorados pela atualização automática. Passo a passo da
+configuração em [docs/assinatura-digital.md](docs/assinatura-digital.md).
 Como quem publica uma release passa a entregar programa a todos os PCs, mantenha a verificação em duas etapas ligada nas
 contas com acesso ao repositório.
 
@@ -268,6 +275,39 @@ src/components/ui/      card, gráficos SVG e o painel (system-bento.tsx)
 CHANGELOG.md            o que mudou em cada versão e quem fez
 ```
 
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+O instalador MSI, o `PCMonitor.exe` e o `server\agent.ps1` de cada versão publicada em
+[Releases](https://github.com/WattsBR/PC-Monitor/releases) são assinados com o certificado da SignPath Foundation. O MSI é
+gerado e enviado para assinatura pelo GitHub Actions ([release.yml](.github/workflows/release.yml)), a partir do código deste
+repositório; o que é assinado está em [.signpath/artifact-configuration.xml](.signpath/artifact-configuration.xml). O
+`node.exe` que vai junto é o binário oficial do Node.js, assinado pela OpenJS Foundation.
+
+| Papel | Quem |
+|---|---|
+| Autores (commit) | [Walter (WattsBR)](https://github.com/WattsBR) e abfa |
+| Revisores (pull requests) | [Walter (WattsBR)](https://github.com/WattsBR) |
+| Aprovadores (cada assinatura) | [Walter (WattsBR)](https://github.com/WattsBR) |
+
+Toda assinatura é aprovada manualmente. Todos os membros usam verificação em duas etapas no GitHub e na SignPath.
+
+## Privacidade
+
+Política completa (em inglês): **https://wattsbr.github.io/PC-Monitor/privacy.html**
+
+Este programa não envia nenhuma informação a outros sistemas na rede, a não ser quando pedido por quem o instala ou usa,
+nas situações abaixo. Os dados do PC (CPU, RAM, temperaturas, processos etc.) só saem para os aparelhos que você parear.
+
+| Para onde | Quando | O que vai |
+|---|---|---|
+| GitHub (`api.github.com`, `github.com`) | ao buscar atualizações: 30 s depois de ligar e a cada 12 h; pode ser desligado no menu da bandeja | só o IP e a versão instalada (no `User-Agent`); nenhum dado do PC |
+| Anthropic (`api.anthropic.com`) | só se o Claude Code estiver instalado e com login neste PC, para mostrar as [cotas de IA](#cotas-de-ia) | o token de login do Claude Code, a cada 3 min; o token não é guardado nem enviado a outro lugar |
+| Serviço de avisos do navegador do aparelho (Apple, Google, Mozilla) | só se você ligar os [avisos no celular](#avisos-no-celular) | o texto do aviso, criptografado para o aparelho |
+| `1.1.1.1` porta 443 (Cloudflare) | enquanto o painel mede a latência da internet | uma conexão de teste, sem dados (troque com `PING_HOST`) |
+| Tailscale | só se você instalar o Tailscale e ligar o endereço seguro | o que o próprio Tailscale envia; o PC Monitor só usa o `tailscale.exe` local |
+
 ## Colaboração
 
 O projeto é do **Walter** (`WattsBR`) e tem um colaborador, **abfa**. Para ficar claro quem fez o quê:
@@ -275,3 +315,7 @@ O projeto é do **Walter** (`WattsBR`) e tem um colaborador, **abfa**. Para fica
 - cada mudança entra no [CHANGELOG.md](CHANGELOG.md), em *Não lançado*; as do abfa levam a marca **[abfa]**;
 - os commits do abfa saem com o autor `abfa`, então `git log --author=abfa` lista só o que ele mudou;
 - o abfa trabalha em branches próprios e abre pull request para o Walter revisar antes de entrar na `main`.
+
+## Licença
+
+[MIT](LICENSE).
