@@ -10,6 +10,13 @@ Itens sem marca são do Walter. Novas entradas entram em *Não lançado* até vi
 
 ## Não lançado
 
+- Licença MIT (`LICENSE`).
+- Instalador assinado digitalmente: o workflow *Release assinada* gera o MSI no GitHub Actions, pede a assinatura à
+  SignPath Foundation (PCMonitor.exe, agent.ps1 e o MSI), confere as assinaturas e cria a release como rascunho. Sem
+  assinatura, o Controle Inteligente de Aplicativos do Windows bloqueia o PCMonitor.exe. Passo a passo em
+  `docs/assinatura-digital.md`.
+- README: seções *Code signing policy* e *Privacidade*; publicação de versões passa a ser pela tag `vX.Y.Z`.
+- Política de privacidade (em inglês) na página do projeto: `docs/privacy.html`.
 - **[abfa]** Documentação do **PC Monitor com PhoneBox**: uma versão não oficial do
   [PhoneBox](https://github.com/ersinkoc/phonebox) (Ersin Koç, MIT) com a aparência e o nome do PC Monitor, mantida no
   fork [buenofleury/phonebox](https://github.com/buenofleury/phonebox). Nova seção no `README.md` e novo
