@@ -35,6 +35,11 @@ Itens sem marca são do Walter. Novas entradas entram em *Não lançado* até vi
   - **Cookie `__Host-pcm_key`** para quem pareia pelo endereço seguro (https). Os aparelhos pareados antes seguem
     funcionando com o cookie antigo. Pela rede de casa (http) o nome não muda, porque o navegador só aceita o prefixo em
     https. *Desparear* apaga os dois.
+- **[abfa]** Documentação do **PC Monitor com PhoneBox**: uma versão não oficial do
+  [PhoneBox](https://github.com/ersinkoc/phonebox) (Ersin Koç, MIT) com a aparência e o nome do PC Monitor, mantida no
+  fork [buenofleury/phonebox](https://github.com/buenofleury/phonebox). Nova seção no `README.md` e novo
+  `docs/PHONEBOX.md`, com créditos, instalação, diferenças, Tailscale com os dois, limites e o robô que publica cada
+  versão nova do PhoneBox. Nada muda no PC Monitor em si.
 
 ## 1.8.2 · 19/12/2026
 
