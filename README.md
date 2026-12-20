@@ -28,8 +28,17 @@ O aparelho recebe uma chave aleatória guardada num cookie `HttpOnly`; o PC guar
 Os aparelhos pareados aparecem no diálogo *Parear aparelho*, de onde podem ser **renomeados** (por exemplo, para separar
 o Safari do ícone da Tela de Início no iPhone) e revogados; um aparelho também pode se desparear pelo botão *Desparear*.
 
-O servidor também recusa pedidos que cheguem a `localhost` com outro nome de host (proteção contra *DNS rebinding*)
-e ações vindas de outros sites (checagem de `Origin` e `Content-Type`).
+O servidor também se protege de outros sites abertos no navegador:
+
+- **Só atende nomes deste PC** (proteção contra *DNS rebinding*): `localhost`, os IPs do PC, o nome dele na rede
+  (com ou sem `.local`, `.lan`…) e nomes `*.ts.net` do Tailscale. Outro nome recebe o erro 421 "endereço não
+  reconhecido". Quem abre o painel por um nome dado pelo roteador pode incluí-lo em `PCMON_HOSTS`. Um pedido só é
+  tratado como "este PC" se chegar a `localhost` por 127.0.0.1, fora de proxy.
+- **A API só responde à própria página**: pedidos que o navegador marca como vindos de outro site (`Sec-Fetch-Site`)
+  são recusados, e ações precisam de `Origin` e `Content-Type` corretos.
+- **O painel não abre dentro de outra página** (`X-Frame-Options` e `frame-ancestors 'none'`), para nenhum site cobrir
+  os botões *Forçar* ou de pareamento com outra coisa.
+- Pelo endereço seguro, o cookie do aparelho leva o prefixo `__Host-`, e nenhuma outra página consegue gravar um por cima.
 
 ## Acesso de fora de casa (Tailscale)
 
@@ -265,7 +274,8 @@ Variáveis de ambiente: `PORT` (5050), `HOST` (0.0.0.0), `LHM_URL`, `AGENT_INTER
 `PING_HOST` (1.1.1.1), `PING_PORT` (443), `PCMON_DATA` (`%LOCALAPPDATA%\PC Monitor`: aparelhos pareados e cache das cotas),
 `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `TS_PORT` (`PORT` + 1000: porta exclusiva do endereço seguro do Tailscale, só em
 127.0.0.1), `TAILSCALE_CLI` (caminho do `tailscale.exe`), `PCMON_UPDATE_URL` (onde buscar atualizações; padrão: a API de releases do
-GitHub. Serve para testar a atualização com um servidor local).
+GitHub. Serve para testar a atualização com um servidor local), `PCMON_HOSTS` (nomes extras aceitos no endereço, separados
+por vírgula, como `meupc.casa`; os IPs e o nome do PC já valem).
 
 ## Estrutura
 

@@ -17,6 +17,24 @@ Itens sem marca são do Walter. Novas entradas entram em *Não lançado* até vi
   `docs/assinatura-digital.md`.
 - README: seções *Code signing policy* e *Privacidade*; publicação de versões passa a ser pela tag `vX.Y.Z`.
 - Política de privacidade (em inglês) na página do projeto: `docs/privacy.html`.
+- **[abfa]** Cotas de IA dizem quando a cota acaba no ritmo atual. Com o uso mais de 10 pontos acima do ritmo uniforme e
+  a projeção estourando antes da renovação, o cartão troca "acima do ritmo" por "nesse ritmo, acaba em 1h 20m". Ao passar
+  o mouse, cada janela mostra o dia e a hora em que acaba ou quanto terá sido usado na renovação. A conta extrapola o uso
+  desde o início da janela (`src/lib/pace.ts`, com testes) e só começa depois de 15 min de janela, para um único pedido
+  no começo não projetar um estouro. Ideia do PhoneBox (`ersinkoc/phonebox`, MIT).
+- **[abfa]** Mais proteção contra outros sites abertos no navegador (README, *Pareamento e privacidade*). Ideias do
+  PhoneBox (`ersinkoc/phonebox`, MIT).
+  - **DNS rebinding em todo pedido**: antes só "este PC" conferia o nome do endereço. Agora o servidor só atende
+    `localhost`, os IPs do PC, o nome do PC (com ou sem `.local`, `.lan`…) e nomes `*.ts.net`. Outro nome recebe 421.
+    Nomes extras vão em `PCMON_HOSTS` (`server/auth.mjs`, `createHostCheck`).
+  - **`Sec-Fetch-Site`**: a API recusa o que o navegador marca como vindo de outro site, inclusive leituras (antes só as
+    ações eram conferidas, pelo `Origin`). A bandeja do Windows não manda o cabeçalho e continua passando.
+  - **Nada de abrir o painel dentro de outra página**: `X-Frame-Options: DENY` e `frame-ancestors 'none'` em toda
+    resposta, contra um site que cubra os botões *Forçar* ou de pareamento. Também `Cross-Origin-Resource-Policy:
+    same-origin`, e o stream de dados passou a `no-store`.
+  - **Cookie `__Host-pcm_key`** para quem pareia pelo endereço seguro (https). Os aparelhos pareados antes seguem
+    funcionando com o cookie antigo. Pela rede de casa (http) o nome não muda, porque o navegador só aceita o prefixo em
+    https. *Desparear* apaga os dois.
 - **[abfa]** Documentação do **PC Monitor com PhoneBox**: uma versão não oficial do
   [PhoneBox](https://github.com/ersinkoc/phonebox) (Ersin Koç, MIT) com a aparência e o nome do PC Monitor, mantida no
   fork [buenofleury/phonebox](https://github.com/buenofleury/phonebox). Nova seção no `README.md` e novo
