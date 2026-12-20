@@ -11,7 +11,7 @@ O que já está no repositório:
 |---|---|
 | [.github/workflows/release.yml](../.github/workflows/release.yml) | gera o MSI no GitHub, pede a assinatura, confere e cria a release como rascunho |
 | [.signpath/artifact-configuration.xml](../.signpath/artifact-configuration.xml) | diz à SignPath o que assinar (PCMonitor.exe e agent.ps1 dentro do MSI, e o MSI) |
-| README: [Code signing policy](../README.md#code-signing-policy) e [Privacidade](../README.md#privacidade) | exigidos pela SignPath na página do projeto |
+| README: [Code signing policy](../README.md#code-signing-policy) e [Privacy Policy](privacy.html) (https://wattsbr.github.io/PC-Monitor/privacy.html) | exigidos pela SignPath na página do projeto |
 
 ## 1. Antes de pedir
 
@@ -27,6 +27,7 @@ O que já está no repositório:
 1. Abra <https://signpath.org/apply> e preencha o pedido com:
    - repositório: `https://github.com/WattsBR/PC-Monitor`
    - página do projeto: `https://wattsbr.github.io/PC-Monitor/`
+   - política de privacidade: `https://wattsbr.github.io/PC-Monitor/privacy.html`
    - licença: a do arquivo `LICENSE`
    - sistema de build: GitHub Actions (runners do GitHub)
    - o que assinar: instalador MSI com `PCMonitor.exe` (C#) e `agent.ps1` (PowerShell)

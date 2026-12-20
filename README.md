@@ -17,7 +17,8 @@ Baixe o instalador **[PCMonitor-1.8.2-x64.msi](https://github.com/WattsBR/PC-Mon
 Da 1.6.0 em diante, o PC Monitor avisa quando sai uma versão nova e a instala com um clique (veja [Atualizações](#atualizações)).
 Quem tem uma versão anterior precisa instalar a 1.6.0 manualmente uma vez.
 
-O instalador é assinado digitalmente; veja a [Code signing policy](#code-signing-policy) e a [Privacidade](#privacidade).
+O instalador é assinado digitalmente; veja a [Code signing policy](#code-signing-policy) e a
+[Privacy Policy](https://wattsbr.github.io/PC-Monitor/privacy.html).
 
 ## Pareamento e privacidade
 
@@ -293,6 +294,8 @@ repositório; o que é assinado está em [.signpath/artifact-configuration.xml](
 Toda assinatura é aprovada manualmente. Todos os membros usam verificação em duas etapas no GitHub e na SignPath.
 
 ## Privacidade
+
+Política completa (em inglês): **https://wattsbr.github.io/PC-Monitor/privacy.html**
 
 Este programa não envia nenhuma informação a outros sistemas na rede, a não ser quando pedido por quem o instala ou usa,
 nas situações abaixo. Os dados do PC (CPU, RAM, temperaturas, processos etc.) só saem para os aparelhos que você parear.

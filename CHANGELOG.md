@@ -16,6 +16,7 @@ Itens sem marca são do Walter. Novas entradas entram em *Não lançado* até vi
   assinatura, o Controle Inteligente de Aplicativos do Windows bloqueia o PCMonitor.exe. Passo a passo em
   `docs/assinatura-digital.md`.
 - README: seções *Code signing policy* e *Privacidade*; publicação de versões passa a ser pela tag `vX.Y.Z`.
+- Política de privacidade (em inglês) na página do projeto: `docs/privacy.html`.
 
 ## 1.8.2 · 19/12/2026
 
