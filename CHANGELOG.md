@@ -10,7 +10,12 @@ Itens sem marca são do Walter. Novas entradas entram em *Não lançado* até vi
 
 ## Não lançado
 
-(nada ainda)
+- Licença MIT (`LICENSE`).
+- Instalador assinado digitalmente: o workflow *Release assinada* gera o MSI no GitHub Actions, pede a assinatura à
+  SignPath Foundation (PCMonitor.exe, agent.ps1 e o MSI), confere as assinaturas e cria a release como rascunho. Sem
+  assinatura, o Controle Inteligente de Aplicativos do Windows bloqueia o PCMonitor.exe. Passo a passo em
+  `docs/assinatura-digital.md`.
+- README: seções *Code signing policy* e *Privacidade*; publicação de versões passa a ser pela tag `vX.Y.Z`.
 
 ## 1.8.2 · 19/12/2026
 

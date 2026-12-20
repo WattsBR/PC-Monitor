@@ -1,6 +1,7 @@
 {
   "name": "pc-monitor",
   "private": true,
+  "license": "MIT",
   "version": "1.8.2",
   "type": "module",
   "scripts": {
