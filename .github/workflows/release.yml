@@ -1,0 +1,130 @@
+# Release assinada: gera o MSI num Windows do GitHub, manda para a SignPath Foundation
+# assinar (PCMonitor.exe e agent.ps1 dentro do MSI, e o próprio MSI), confere as assinaturas
+# e cria a release como RASCUNHO. Publicar o rascunho continua sendo um passo manual.
+#
+# Dispara com a tag vX.Y.Z (igual à "version" do package.json) ou à mão em Actions.
+# Configuração (Settings → Secrets and variables → Actions), veja docs/assinatura-digital.md:
+#   secret   SIGNPATH_API_TOKEN
+#   variável SIGNPATH_ORGANIZATION_ID
+#   variável SIGNPATH_PROJECT_SLUG   (opcional, padrão PC-Monitor)
+#   variável SIGNPATH_POLICY_SLUG    (opcional, padrão release-signing)
+name: Release assinada
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  msi:
+    runs-on: windows-2025
+    timeout-minutes: 120
+    permissions:
+      contents: write # criar o rascunho da release
+      actions: read   # a SignPath lê o artefato desta execução
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24 # o node.exe deste runner vai dentro do MSI
+          cache: npm
+
+      - name: Conferir versão
+        id: versao
+        shell: pwsh
+        run: |
+          $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$v") {
+            throw "A tag $env:GITHUB_REF_NAME não bate com a versão $v do package.json"
+          }
+          "versao=$v" >> $env:GITHUB_OUTPUT
+
+      - run: npm ci
+      - run: npm test
+
+      - name: Gerar MSI (ainda sem assinatura)
+        run: npm run msi
+
+      - name: Entregar o MSI à SignPath
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: msi-nao-assinado
+          path: installer/out/PCMonitor-${{ steps.versao.outputs.versao }}-x64.msi
+          if-no-files-found: error
+
+      - name: Assinar na SignPath (espera a aprovação manual no site da SignPath)
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'PC-Monitor' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          github-artifact-id: ${{ steps.upload.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: assinado
+          parameters: |
+            version: "${{ steps.versao.outputs.versao }}.0"
+
+      - name: Conferir assinaturas (MSI e arquivos dentro dele)
+        shell: powershell
+        env:
+          POLITICA: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # Na política de teste o certificado não é confiável para o Windows: exige só que a assinatura exista.
+          $teste = $env:POLITICA -like '*test*'
+          function Exigir($arq) {
+            $s = Get-AuthenticodeSignature $arq
+            Write-Host ("{0,-14} {1}  ({2})" -f $s.Status, (Split-Path $arq -Leaf), $s.SignerCertificate.Subject)
+            if ($s.Status -eq 'NotSigned') { throw "Sem assinatura: $arq" }
+            if ($s.Status -ne 'Valid' -and -not $teste) { throw "Assinatura não é válida: $arq" }
+          }
+          $msi = Get-ChildItem assinado -Recurse -Filter '*.msi' | Select-Object -First 1
+          if (-not $msi) { throw 'O MSI assinado não voltou da SignPath' }
+          Exigir $msi.FullName
+
+          # Instalação administrativa só extrai os arquivos, sem instalar nada.
+          $dir = Join-Path $env:RUNNER_TEMP 'msi-extraido'
+          $p = Start-Process msiexec.exe -Wait -PassThru -ArgumentList "/a `"$($msi.FullName)`" /qn TARGETDIR=`"$dir`""
+          if ($p.ExitCode) { throw "Não consegui extrair o MSI (msiexec $($p.ExitCode))" }
+          foreach ($nome in 'PCMonitor.exe', 'agent.ps1', 'node.exe') {
+            $f = Get-ChildItem $dir -Recurse -Filter $nome | Select-Object -First 1
+            if (-not $f) { throw "$nome não está dentro do MSI" }
+            Exigir $f.FullName
+          }
+
+          $hash = (Get-FileHash $msi.FullName -Algorithm SHA256).Hash.ToLower()
+          Write-Host "SHA-256: $hash"
+          "MSI_ASSINADO=$($msi.FullName)" >> $env:GITHUB_ENV
+
+      - name: Guardar MSI assinado nesta execução
+        uses: actions/upload-artifact@v4
+        with:
+          name: msi-assinado
+          path: ${{ env.MSI_ASSINADO }}
+
+      - name: Criar rascunho da release
+        if: github.ref_type == 'tag' && !contains(vars.SIGNPATH_POLICY_SLUG, 'test')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            # A release já existe (criada à mão): troca o MSI pelo assinado.
+            gh release upload $tag "$env:MSI_ASSINADO" --clobber
+          } else {
+            gh release create $tag "$env:MSI_ASSINADO" --draft --title "PC Monitor $($tag.TrimStart('v'))" --generate-notes
+          }
+          if ($LASTEXITCODE) { throw "gh falhou ($LASTEXITCODE)" }

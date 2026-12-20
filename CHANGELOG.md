@@ -10,6 +10,13 @@ Itens sem marca são do Walter. Novas entradas entram em *Não lançado* até vi
 
 ## Não lançado
 
+- Licença MIT (`LICENSE`).
+- Instalador assinado digitalmente: o workflow *Release assinada* gera o MSI no GitHub Actions, pede a assinatura à
+  SignPath Foundation (PCMonitor.exe, agent.ps1 e o MSI), confere as assinaturas e cria a release como rascunho. Sem
+  assinatura, o Controle Inteligente de Aplicativos do Windows bloqueia o PCMonitor.exe. Passo a passo em
+  `docs/assinatura-digital.md`.
+- README: seções *Code signing policy* e *Privacidade*; publicação de versões passa a ser pela tag `vX.Y.Z`.
+- Política de privacidade (em inglês) na página do projeto: `docs/privacy.html`.
 - **[abfa]** Mais proteção contra outros sites abertos no navegador (README, *Pareamento e privacidade*). Ideias do
   PhoneBox (`ersinkoc/phonebox`, MIT).
   - **DNS rebinding em todo pedido**: antes só "este PC" conferia o nome do endereço. Agora o servidor só atende
