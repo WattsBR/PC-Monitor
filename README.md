@@ -253,6 +253,12 @@ O Windows não expõe RPM de cooler nem a temperatura do die sem um driver. Para
 O servidor detecta automaticamente `http://127.0.0.1:8085/data.json` e o painel passa a mostrar coolers, temperaturas de CPU/GPU/SSD e potência.
 Em notebooks, a leitura dos fans depende do suporte do LibreHardwareMonitor ao controlador do fabricante.
 
+**Sensores com leitura falsa.** Muitas placas-mãe não ligam todas as entradas do chip de sensores, e o LibreHardwareMonitor
+mostra as desligadas com valores fixos e sem sentido (ex.: 80 a 90 °C com o PC parado). Passe o mouse sobre o sensor no card
+de temperaturas e clique no ícone de olho riscado: ele sai do painel e dos alertas, e a escolha fica em
+`sensores-ocultos.json`, na pasta de dados. Para mostrar de novo, abra "sensores ocultos" no fim do card. O *Hide* do próprio
+LibreHardwareMonitor não basta, porque vale só para a janela dele.
+
 ## Configuração
 
 Variáveis de ambiente: `PORT` (5050), `HOST` (0.0.0.0), `LHM_URL`, `AGENT_INTERVAL_MS` (1000),
@@ -260,7 +266,8 @@ Variáveis de ambiente: `PORT` (5050), `HOST` (0.0.0.0), `LHM_URL`, `AGENT_INTER
 `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `TS_PORT` (`PORT` + 1000: porta exclusiva do endereço seguro do Tailscale, só em
 127.0.0.1), `TAILSCALE_CLI` (caminho do `tailscale.exe`), `PCMON_UPDATE_URL` (onde buscar atualizações; padrão: a API de releases do
 GitHub. Serve para testar a atualização com um servidor local), `PCMON_HOSTS` (nomes extras aceitos no endereço, separados
-por vírgula, como `meupc.casa`; os IPs e o nome do PC já valem).
+por vírgula, como `meupc.casa`; os IPs e o nome do PC já valem), `PCMON_HIDDEN_SENSORS` (ids do LibreHardwareMonitor sempre
+ocultos, separados por vírgula, como `/lpc/nct6798d/0/temperature/3`; o painel não consegue mostrá-los).
 
 ## Estrutura
 
@@ -273,6 +280,7 @@ server/processes.mjs    encerrar processos (lista de protegidos, checagem de PID
 server/alerts.mjs       alertas (limites, atraso e margem para não piscar)
 server/lan.mjs          endereços oferecidos aos aparelhos (rede local, depois Tailscale)
 server/lhm.mjs          leitura do data.json do LibreHardwareMonitor
+server/hidden-sensors.mjs  sensores ocultos pelo usuário (fora do painel e dos alertas)
 server/tailscale.mjs    endereço seguro do Tailscale (status, HTTPS da conta, liga/desliga o Tailscale Serve)
 server/push.mjs         avisos no celular (Web Push: chaves VAPID, mensagem cifrada, envio ao serviço de push)
 server/update.mjs       atualizações (consulta ao GitHub, download conferido pelo SHA-256, pedido de instalação)

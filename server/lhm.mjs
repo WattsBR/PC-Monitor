@@ -9,9 +9,14 @@ export function flattenLhm(node, trail = [], out = []) {
       const unit = m[2].trim();
       const kind = (child.Type ?? "").toLowerCase() || KIND_BY_UNIT[unit];
       if (kind) {
+        const hardware = trail[1] ?? trail[0] ?? "";
+        const group = trail[trail.length - 1] ?? "";
         out.push({
-          hardware: trail[1] ?? trail[0] ?? "",
-          group: trail[trail.length - 1] ?? "",
+          // LHM's own identifier (e.g. /lpc/nct6798d/0/temperature/3) survives renames and reorders;
+          // older builds without SensorId fall back to the path shown on screen.
+          id: typeof child.SensorId === "string" && child.SensorId ? child.SensorId : `${hardware}/${group}/${child.Text}`,
+          hardware,
+          group,
           name: child.Text,
           value: Number(m[1].replace(",", ".")),
           unit,

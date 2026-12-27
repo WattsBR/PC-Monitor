@@ -125,6 +125,9 @@ jobs:
             # A release já existe (criada à mão): troca o MSI pelo assinado.
             gh release upload $tag "$env:MSI_ASSINADO" --clobber
           } else {
-            gh release create $tag "$env:MSI_ASSINADO" --draft --title "PC Monitor $($tag.TrimStart('v'))" --generate-notes
+            # Notas em inglês de release-notes/X.Y.Z.md; sem o arquivo, as notas geradas pelo GitHub.
+            $notas = "release-notes/$($tag.TrimStart('v')).md"
+            [string[]]$corpo = if (Test-Path $notas) { '--notes-file', $notas } else { '--generate-notes' }
+            gh release create $tag "$env:MSI_ASSINADO" --draft --title "PC Monitor $($tag.TrimStart('v'))" @corpo
           }
           if ($LASTEXITCODE) { throw "gh falhou ($LASTEXITCODE)" }

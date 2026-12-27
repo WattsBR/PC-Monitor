@@ -1,6 +1,6 @@
 import * as React from "react";
 import {
-  ArrowDown, ArrowUp, BatteryCharging, BatteryFull, BatteryMedium, Cpu, Fan, HardDrive, Moon,
+  ArrowDown, ArrowUp, BatteryCharging, BatteryFull, BatteryMedium, Cpu, Eye, EyeOff, Fan, HardDrive, Moon,
   ListTree, Maximize2, MemoryStick, Plug, QrCode, RefreshCw, Sun, Thermometer, Unlink, Users, Wifi, WifiOff, XCircle,
 } from "lucide-react";
 import { BigValue, Card, CardHeader, CardLabel, KV, Pill } from "@/components/ui/card";
@@ -14,7 +14,7 @@ import { NotifyControl } from "@/components/ui/notify";
 import { UpdateBar, UpdateCheck, useUpdate } from "@/components/ui/update";
 import { AllProcessesDialog, EndProcessDialog } from "@/components/ui/process-control";
 import { api } from "@/lib/api";
-import type { Me, Proc, Sensor, Snapshot, StaticInfo, Tick } from "@/types";
+import type { HiddenSensor, Me, Proc, Sensor, Snapshot, StaticInfo, Tick } from "@/types";
 
 const pct = (v: number) => `${num(v, 0)}%`;
 const ghz = (mhz: number) => `${num(mhz / 1000, 2)} GHz`;
@@ -425,6 +425,46 @@ function sensorLabel(x: Sensor) {
   return hit[1] || x.hardware;
 }
 
+/** Collapsed list of hidden sensors, with their current reading, so a mistake is one click away from undone. */
+function HiddenSensors({ hidden, busy, error, onShow }: { hidden: HiddenSensor[]; busy: string | null; error: string | null; onShow: (id: string) => void }) {
+  return (
+    <div className="text-xs text-muted-foreground">
+      {error && <p role="alert" className="mb-1.5 text-destructive">{error}</p>}
+      {hidden.length > 0 && (
+        <details className="group/hidden">
+          <summary className="cursor-pointer select-none list-none hover:text-foreground [&::-webkit-details-marker]:hidden">
+            <EyeOff className="mr-1.5 inline size-3.5 align-[-2px]" />
+            {hidden.length === 1 ? "1 sensor oculto" : `${hidden.length} sensores ocultos`}
+            <span className="group-open/hidden:hidden"> · ver</span>
+          </summary>
+          <ul className="mt-2 flex flex-col gap-1.5">
+            {hidden.map((x) => (
+              <li key={x.id} className="flex items-center justify-between gap-3">
+                <span className="min-w-0 truncate" title={x.id}>
+                  {x.hardware} · {x.name}{" "}
+                  <span className="font-mono tnum">{num(x.value, x.kind === "temperature" ? 0 : 1)} {x.unit}</span>
+                </span>
+                {x.fixed ? (
+                  <span className="shrink-0" title="Definido em PCMON_HIDDEN_SENSORS no PC">fixo</span>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={busy === x.id}
+                    onClick={() => onShow(x.id)}
+                    className="flex shrink-0 items-center gap-1 rounded font-medium text-foreground hover:underline disabled:opacity-40"
+                  >
+                    <Eye className="size-3.5" /> Mostrar
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+}
+
 function ThermalsCard({ t, lhmUrl, lhmOn, className }: { t: Tick; lhmUrl: string; lhmOn: boolean; className?: string }) {
   const tip = useTip();
   const sensors = t.sensors ?? [];
@@ -435,13 +475,24 @@ function ThermalsCard({ t, lhmUrl, lhmOn, className }: { t: Tick; lhmUrl: string
 
   const zones = t.thermal.filter((z) => z.celsius > 0);
   const zoneNames = zoneLabels(zones);
-  const temps = [
-    ...lhmTemps.slice(0, 7).map((x) => ({ key: `${x.hardware}/${x.name}`, name: sensorLabel(x), sub: `${x.hardware} · ${x.name}`, c: x.value })),
+  const temps: { key: string; name: string; sub: string; c: number; id?: string }[] = [
+    ...lhmTemps.slice(0, 7).map((x) => ({ key: x.id ?? `${x.hardware}/${x.name}`, id: x.id, name: sensorLabel(x), sub: `${x.hardware} · ${x.name}`, c: x.value })),
     ...zones.map((z, i) => ({
       key: z.name, name: zoneNames[i], c: z.celsius,
       sub: `Zona térmica ACPI "${z.name}", definida pelo fabricante da placa-mãe; o Windows não informa onde ela fica.`,
     })),
   ];
+  const hidden = t.sensorsHidden ?? [];
+  const [busy, setBusy] = React.useState<string | null>(null);
+  const [error, setError] = React.useState<string | null>(null);
+  // The next tick (about 1 s) already comes filtered; busy only blocks a double click meanwhile.
+  const toggle = (id: string, hide: boolean) => {
+    setBusy(id);
+    setError(null);
+    api.hideSensor(id, hide)
+      .catch((e: Error) => setError(e.message))
+      .finally(() => setTimeout(() => setBusy(null), 1500));
+  };
   const hottest = temps.reduce<(typeof temps)[number] | null>((a, x) => (!a || x.c > a.c ? x : a), null);
 
   return (
@@ -468,14 +519,29 @@ function ThermalsCard({ t, lhmUrl, lhmOn, className }: { t: Tick; lhmUrl: string
             onPointerMove={(e) => tip.show(e.clientX, e.clientY, { title: x.sub, rows: [{ label: x.name, value: `${num(x.c, 1)} °C`, color: tempColor(x.c) }] })}
             onPointerLeave={tip.hide}
           >
-            <div className="flex items-baseline justify-between gap-3 text-[13px]">
+            <div className="group flex items-baseline justify-between gap-3 text-[13px]">
               <span className="truncate text-muted-foreground">{x.name}</span>
-              <span className="shrink-0 font-mono tnum">{num(x.c, 0)} °C</span>
+              <span className="flex shrink-0 items-center gap-1.5">
+                {x.id && (
+                  <button
+                    type="button"
+                    disabled={busy === x.id}
+                    onClick={() => toggle(x.id!, true)}
+                    title="Ocultar este sensor do painel e dos alertas (ex.: entrada da placa-mãe sem nada ligado, com leitura falsa)"
+                    aria-label={`Ocultar o sensor ${x.name}`}
+                    className="self-center rounded p-0.5 text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100 disabled:opacity-40 [@media(hover:none)]:opacity-60"
+                  >
+                    <EyeOff className="size-3.5" />
+                  </button>
+                )}
+                <span className="font-mono tnum">{num(x.c, 0)} °C</span>
+              </span>
             </div>
             <Meter value={x.c} color={tempColor(x.c)} height={5} />
           </div>
         ))}
       </div>
+      {(hidden.length > 0 || error) && <HiddenSensors hidden={hidden} busy={busy} error={error} onShow={(id) => toggle(id, false)} />}
       {fans.length > 0 ? (
         <div className="mt-auto grid grid-cols-1 gap-3 sm:grid-cols-2">
           {fans.map((f: Sensor) => (

@@ -33,7 +33,19 @@ export type Proc = { pid: number; name: string; cpu: number; mem: number; protec
 
 export type KillResult = { name: string; force: boolean; ended: number; results: { pid: number; ok: boolean; error?: string }[] };
 
-export type Sensor = { hardware: string; group: string; name: string; value: number; unit: string; kind: string };
+export type Sensor = {
+  /** LibreHardwareMonitor's SensorId (or hardware/group/name); missing on servers older than 1.8.3. */
+  id?: string;
+  hardware: string;
+  group: string;
+  name: string;
+  value: number;
+  unit: string;
+  kind: string;
+};
+
+/** A sensor hidden in the panel; fixed = set by PCMON_HIDDEN_SENSORS, so the panel cannot show it again. */
+export type HiddenSensor = Sensor & { id: string; fixed: boolean };
 
 export type Tick = {
   at: number;
@@ -66,6 +78,8 @@ export type Tick = {
   processCount: number;
   powerPlan: string | null;
   sensors: Sensor[] | null;
+  /** Sensors the user hid: out of `sensors` and of the alerts. Missing on servers older than 1.8.3. */
+  sensorsHidden?: HiddenSensor[];
   ping: Ping | null;
   quotas: { claude: Quota; codex: Quota } | null;
   /** Active alerts, most severe first (server/alerts.mjs); missing on servers older than this feature. */

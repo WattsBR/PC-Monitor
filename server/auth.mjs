@@ -124,7 +124,7 @@ export function createAuth(dataDir) {
     try { return new URL(origin).host === req.headers.host; } catch { return false; }
   }
 
-  // Aceita os dois nomes: aparelhos pareados pelo endereço seguro antes da 1.9 têm o cookie sem o prefixo. Um navegador
+  // Aceita os dois nomes: aparelhos pareados pelo endereço seguro antes da 1.8.3 têm o cookie sem o prefixo. Um navegador
   // pode ter os dois (pareou de novo sem desparear): vale o que for de um aparelho ainda pareado.
   function cookieKeys(req) {
     const re = new RegExp(`(?:^|;\\s*)(?:__Host-)?${COOKIE}=([A-Za-z0-9_-]{20,})(?=\\s*;|\\s*$)`, "g");
