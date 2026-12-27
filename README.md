@@ -154,7 +154,9 @@ versão instalada (no `User-Agent`). O log da instalação fica em `%LOCALAPPDAT
 **Para publicar uma versão** que os PCs encontrem: aumente `version` no `package.json`, faça o commit na `main` e envie a
 tag `vX.Y.Z` (`git tag vX.Y.Z && git push origin vX.Y.Z`). O workflow [Release](.github/workflows/release.yml)
 gera o MSI e cria a release como **rascunho** com **um único** `PCMonitor-X.Y.Z-x64.msi` e as notas em inglês de
-`release-notes/X.Y.Z.md`. Confira o rascunho e clique em *Publish release*, sem marcar *pre-release*. Rascunhos e
+`release-notes/X.Y.Z.md`. Se o rascunho já existe (por exemplo, a tag foi recriada depois de corrigir as notas), ele
+recebe o MSI novo e as notas do arquivo; uma release já publicada só tem o MSI trocado, e o texto dela fica como está.
+Confira o rascunho e clique em *Publish release*, sem marcar *pre-release*. Rascunhos e
 *pre-releases* são ignorados pela atualização automática. Por padrão o MSI sai **sem assinatura digital**; com a variável
 `SIGNPATH_ATIVO` = `true`, o workflow pede a assinatura à SignPath e confere as assinaturas antes da release (passo a
 passo em [docs/assinatura-digital.md](docs/assinatura-digital.md)).

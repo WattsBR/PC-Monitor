@@ -10,6 +10,10 @@ Itens sem marca são do Walter. Novas entradas entram em *Não lançado* até vi
 
 ## Não lançado
 
+- Workflow *Release*: quando o rascunho da versão já existe, além de trocar o MSI ele passa a atualizar as notas a partir
+  de `release-notes/X.Y.Z.md`. Antes as notas antigas ficavam, e foi preciso colar o texto novo à mão na 1.8.3. Releases
+  já publicadas continuam só com o MSI trocado, para não apagar edições feitas no site.
+
 ## 1.8.3 · 27/12/2026
 
 - Esconder sensores com leitura falsa (card de temperaturas, ícone de olho riscado; *sensores ocultos* no fim do card

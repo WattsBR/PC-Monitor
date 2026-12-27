@@ -145,14 +145,23 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = $env:GITHUB_REF_NAME
-          gh release view $tag *> $null
+          # Notas em inglês de release-notes/X.Y.Z.md; sem o arquivo, as notas geradas pelo GitHub.
+          $notas = "release-notes/$($tag.TrimStart('v')).md"
+          $rascunho = gh release view $tag --json isDraft --jq .isDraft 2>$null
           if ($LASTEXITCODE -eq 0) {
-            # A release já existe (criada à mão): troca o MSI pelo desta execução.
+            # A release já existe (rascunho de uma execução anterior ou criada à mão): troca o MSI pelo desta execução.
             gh release upload $tag "$env:MSI_FINAL" --clobber
+            if ($LASTEXITCODE) { throw "gh release upload falhou ($LASTEXITCODE)" }
+            if ($rascunho -ne 'true') {
+              # Já publicada: o texto pode ter sido editado no site e não é sobrescrito.
+              Write-Output "::warning::A release $tag já está publicada: só o MSI foi trocado, as notas ficaram como estavam."
+            } elseif (Test-Path $notas) {
+              # Ainda rascunho: as notas passam a ser as do arquivo desta execução.
+              gh release edit $tag --notes-file $notas
+              if ($LASTEXITCODE) { throw "gh release edit falhou ($LASTEXITCODE)" }
+            }
           } else {
-            # Notas em inglês de release-notes/X.Y.Z.md; sem o arquivo, as notas geradas pelo GitHub.
-            $notas = "release-notes/$($tag.TrimStart('v')).md"
             [string[]]$corpo = if (Test-Path $notas) { '--notes-file', $notas } else { '--generate-notes' }
             gh release create $tag "$env:MSI_FINAL" --draft --title "PC Monitor $($tag.TrimStart('v'))" @corpo
+            if ($LASTEXITCODE) { throw "gh release create falhou ($LASTEXITCODE)" }
           }
-          if ($LASTEXITCODE) { throw "gh falhou ($LASTEXITCODE)" }
