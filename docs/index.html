@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>PC Monitor · painel em tempo real do seu PC, em qualquer aparelho da rede</title>
 <meta name="description" content="Veja CPU, memória RAM, GPU, temperaturas, bateria, discos, rede e processos do seu PC Windows ao vivo, pelo celular ou outro computador da mesma rede. Gratuito, sem conta, sem nuvem." />
+<link rel="alternate" hreflang="pt-BR" href="https://wattsbr.github.io/PC-Monitor/" />
+<link rel="alternate" hreflang="en" href="https://wattsbr.github.io/PC-Monitor/en/" />
+<link rel="canonical" href="https://wattsbr.github.io/PC-Monitor/" />
 <meta name="color-scheme" content="dark" />
 <meta property="og:title" content="PC Monitor" />
 <meta property="og:description" content="Painel em tempo real do seu PC Windows, acessível por qualquer aparelho da rede local." />
@@ -13,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <script>
-  /* ===== Configuração: troque aqui se o repositório ou a versão mudarem ===== */
+  /* ===== Configuração: troque aqui se o repositório ou a versão mudarem (também em en/index.html) ===== */
   window.PCMON = { repo: "WattsBR/PC-Monitor", version: "1.8.2" };
 </script>
 <style>
@@ -188,6 +191,7 @@
       <li><a href="#como-funciona">Como funciona</a></li>
       <li><a href="#instalar">Instalar</a></li>
       <li><a href="#perguntas">Perguntas</a></li>
+      <li><a href="en/" hreflang="en" lang="en">English</a></li>
     </ul>
     <a class="btn btn-ghost" style="height:36px;padding:0 14px;font-size:13px" data-link="repo" href="#"><svg><use href="#i-gh"/></svg>GitHub</a>
   </div>
@@ -257,7 +261,7 @@
       <div class="feat"><div class="ic" style="background:rgba(34,211,238,.12);color:var(--cyan)"><svg><use href="#i-cpu"/></svg></div><h3>CPU por núcleo</h3><p>Uso total e de cada thread, frequência real, utilidade e núcleos estacionados, com histórico dos últimos 90 segundos.</p></div>
       <div class="feat"><div class="ic" style="background:rgba(106,92,255,.14);color:var(--violet)"><svg><use href="#i-ram"/></svg></div><h3>Memória RAM detalhada</h3><p>Em uso, modificada, em espera e livre, memória comprometida e comprimida, paginação e um alerta de pressão quando a RAM está acabando.</p></div>
       <div class="feat"><div class="ic" style="background:rgba(255,61,165,.12);color:var(--pink)"><svg><use href="#i-gpu"/></svg></div><h3>GPU</h3><p>Carga por engine (3D, vídeo, cópia), memória dedicada e compartilhada, driver e resolução da tela.</p></div>
-      <div class="feat"><div class="ic" style="background:rgba(255,90,31,.12);color:var(--orange)"><svg><use href="#i-temp"/></svg></div><h3>Temperaturas e coolers</h3><p>Zonas térmicas do Windows e, com o <a href="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases/latest" target="_blank" rel="noopener noreferrer">LibreHardwareMonitor</a> (gratuito), temperatura real de CPU/GPU/SSD/memória, RPM dos coolers e potência.</p></div>
+      <div class="feat"><div class="ic" style="background:rgba(255,90,31,.12);color:var(--orange)"><svg><use href="#i-temp"/></svg></div><h3>Temperaturas e coolers</h3><p>Zonas térmicas do Windows e, com o <a href="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases/latest" target="_blank" rel="noopener noreferrer">LibreHardwareMonitor</a> (gratuito), temperatura real de CPU/GPU/SSD/memória, RPM dos coolers e potência. Sensor da placa-mãe com leitura falsa? Esconda com um clique.</p></div>
       <div class="feat"><div class="ic" style="background:rgba(59,240,140,.12);color:var(--green)"><svg><use href="#i-bat"/></svg></div><h3>Bateria</h3><p>Carga, watts, tempo restante, saúde, desgaste, ciclos e química, direto do relatório de bateria do Windows.</p></div>
       <div class="feat"><div class="ic" style="background:rgba(255,184,0,.12);color:var(--amber)"><svg><use href="#i-disk"/></svg></div><h3>Discos e rede</h3><p>Espaço por unidade, leitura/escrita e saúde do SSD; download, upload, latência de internet e perda de pacotes.</p></div>
       <div class="feat"><div class="ic" style="background:rgba(106,92,255,.14);color:var(--violet)"><svg><use href="#i-spark"/></svg></div><h3>Cotas de IA</h3><p>Quanto você já usou do Claude (Pro/Max) e do Codex na janela de 5 horas e na semana, quando renova e se o ritmo vai estourar antes disso.</p></div>
@@ -326,12 +330,13 @@ npm run msi</pre>
     <details><summary>Dá para ver o PC fora de casa?</summary><p>Sim, a partir da versão 1.5, com o <a href="https://tailscale.com/download" target="_blank" rel="noopener noreferrer">Tailscale</a> instalado no PC e no celular, na mesma conta. Quando o PC tem Tailscale, <b>Parear aparelho</b> já mostra o QR code do endereço do Tailscale. Pareando por esse endereço, o mesmo pareamento funciona em casa e fora. Nenhuma porta é aberta no roteador, e o aparelho continua precisando ser pareado.</p></details>
     <details><summary>Como atualizo o PC Monitor?</summary><p>Da versão 1.6 em diante, ele mesmo avisa: quando sai uma versão nova, aparece uma faixa no painel e uma notificação do Windows. Clique em <b>Instalar agora</b> no PC e confirme a permissão de administrador; o PC Monitor fecha, instala e volta sozinho, com os aparelhos pareados mantidos. O instalador baixado é conferido pelo código SHA-256 publicado no GitHub antes de abrir. Quem tem uma versão anterior baixa a 1.6 aqui uma vez.</p></details>
     <details><summary>Dá para usar como app no iPhone?</summary><p>Sim, com o Tailscale. Libere o HTTPS na sua conta do Tailscale (uma vez) e clique em <b>Ativar endereço seguro</b> em <i>Parear aparelho</i>: o painel passa a abrir em <code>https://seu-pc.sua-rede.ts.net</code>, com cadeado e sem porta, só para aparelhos da sua conta. No iPhone, abra esse endereço no Safari, toque em Compartilhar → Adicionar à Tela de Início e pareie pelo ícone (ele tem pareamento próprio, separado do Safari).</p></details>
-    <details><summary>Que alertas o PC Monitor dá?</summary><p>Temperatura de 90 °C ou mais por 10 segundos, memória RAM quase esgotada, disco com menos de 10% livre (no máximo 20 GB) e cota do Claude ou do Codex acima de 90%. O aviso aparece no topo do painel em todos os aparelhos e como notificação do Windows. Ele some sozinho quando o problema passa.</p></details>
+    <details><summary>Que alertas o PC Monitor dá?</summary><p>Temperatura de 90 °C ou mais por 10 segundos, memória RAM quase esgotada, disco com menos de 10% livre (no máximo 20 GB) e cota do Claude ou do Codex acima de 90%. O aviso aparece no topo do painel em todos os aparelhos e como notificação do Windows. Ele some sozinho quando o problema passa. Sensores que você escondeu no painel não geram alerta.</p></details>
     <details><summary>Os alertas chegam no celular?</summary><p>Sim, a partir da versão 1.8, como notificação, mesmo com o app fechado. No celular pareado pelo endereço seguro (https), toque em <b>Avisos → Ligar avisos</b>. No iPhone, só pelo ícone da Tela de Início (iOS 16.4 ou mais novo). A notificação passa pelo serviço de push do navegador (Apple, Google…), cifrada: ele não vê o texto.</p></details>
     <details><summary>Dá para fechar um programa travado pelo celular?</summary><p>Sim. Toque no processo e escolha <b>Fechar</b> (pede ao programa para fechar) ou <b>Forçar</b> (encerra na hora). Os processos essenciais do Windows ficam protegidos, e programas abertos como administrador não podem ser encerrados por aqui.</p></details>
     <details><summary>Precisa rodar como administrador?</summary><p>Só na instalação, para gravar em Program Files e criar a regra de firewall. A leitura dos sensores funciona com usuário comum.</p></details>
     <details><summary>Funciona com Windows em português?</summary><p>Sim. Os contadores de desempenho são lidos pelos nomes em inglês do próprio Windows, então funciona igual em qualquer idioma.</p></details>
     <details><summary>Por que não aparece a rotação dos coolers?</summary><p>O Windows não expõe RPM de cooler nem a temperatura real do processador sem um driver. Baixe o <a href="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases/latest" target="_blank" rel="noopener noreferrer">LibreHardwareMonitor</a> (gratuito e de código aberto; use o link oficial no GitHub), rode-o como administrador e ative <i>Options → Remote Web Server</i>. O PC Monitor passa a mostrar coolers, temperaturas e potência automaticamente, em poucos segundos. Para não precisar abrir toda vez, ative também <i>Options → Run On Windows Startup</i>. Em notebooks, é comum ele não informar as ventoinhas, que ficam com o controle do fabricante.</p></details>
+    <details><summary>Aparece uma temperatura absurda, como 88 °C, com o PC parado. Está esquentando?</summary><p>Quase sempre, não. Muitas placas-mãe não ligam todas as entradas do chip de sensores, e o LibreHardwareMonitor mostra as desligadas com valores fixos e sem sentido, em geral com nomes genéricos como <i>Temperature #3</i>. O sinal é o número quase não mudar, nem com o PC trabalhando pesado, enquanto o processador sobe e desce. A partir da versão 1.8.3, passe o mouse sobre o sensor no card de temperaturas e clique no olho riscado: ele sai do painel e dos alertas em todos os aparelhos. Para mostrar de novo, abra <b>sensores ocultos</b> no fim do card. O <i>Hide</i> do próprio LibreHardwareMonitor não basta, porque vale só para a janela dele.</p></details>
     <details><summary>O celular não abre o endereço. E agora?</summary><p>Confira se os dois aparelhos estão na mesma rede, se o Wi-Fi está marcado como rede Privada no Windows e se a regra de firewall "PC Monitor" existe. Ela é criada pelo instalador; na versão de código, rode <code>liberar-firewall.cmd</code> como administrador.</p></details>
     <details><summary>Ele deixa o PC mais lento?</summary><p>Quase nada. A coleta leva algumas centenas de milissegundos por segundo em um único processo leve, e o intervalo pode ser aumentado com <code>AGENT_INTERVAL_MS</code>.</p></details>
   </section>
@@ -344,7 +349,7 @@ npm run msi</pre>
 
   <footer>
     <span>PC Monitor · feito para Windows</span>
-    <span><a data-link="repo" href="#">GitHub</a> · <a data-link="releases" href="#">Versões</a> · <a data-link="issues" href="#">Relatar um problema</a> · <a href="https://github.com/WattsBR/PC-Monitor#code-signing-policy">Code signing policy</a> · <a href="privacy.html">Privacy Policy</a></span>
+    <span><a data-link="repo" href="#">GitHub</a> · <a data-link="releases" href="#">Versões</a> · <a data-link="issues" href="#">Relatar um problema</a> · <a href="https://github.com/WattsBR/PC-Monitor#code-signing-policy">Code signing policy</a> · <a href="privacy.html">Privacy Policy</a> · <a href="en/" hreflang="en" lang="en">English</a></span>
   </footer>
 </main>
 

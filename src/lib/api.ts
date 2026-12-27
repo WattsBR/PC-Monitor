@@ -21,6 +21,8 @@ export const api = {
   processes: () => call<{ at: number; processes: Proc[] }>("/api/processes"),
   kill: (p: { pid: number; name: string; force: boolean; all?: boolean }) =>
     call<KillResult>("/api/processes/kill", { method: "POST", body: JSON.stringify(p) }),
+  hideSensor: (id: string, hidden: boolean) =>
+    call<{ ok: true }>("/api/sensors/hidden", { method: "POST", body: JSON.stringify({ id, hidden }) }),
   update: () => call<UpdateState>("/api/update"),
   checkUpdate: () => call<UpdateState>("/api/update/check", { method: "POST", body: "{}" }),
   installUpdate: () => call<UpdateState>("/api/update/install", { method: "POST", body: "{}" }),

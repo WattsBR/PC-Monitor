@@ -13,6 +13,7 @@ import { startPing } from "./ping.mjs";
 import { createProcessControl } from "./processes.mjs";
 import { createAlerts } from "./alerts.mjs";
 import { flattenLhm } from "./lhm.mjs";
+import { createHiddenSensors } from "./hidden-sensors.mjs";
 import { lanAddresses as lanList } from "./lan.mjs";
 import { readJson, staticPath } from "./http.mjs";
 import { FEED, createUpdater } from "./update.mjs";
@@ -33,6 +34,7 @@ const VERSION = (() => {
 })();
 
 const auth = createAuth(DATA_DIR);
+const hiddenSensors = createHiddenSensors(DATA_DIR);
 const allowedHost = createHostCheck();
 const quotas = startQuotas(DATA_DIR, () => {});
 const ping = startPing({
@@ -109,12 +111,15 @@ function onTick(tick) {
   const { allProcs, ...t } = tick;
   if (Array.isArray(allProcs)) state.procs = { at: now, list: allProcs };
   const net = (t.net ?? []).reduce((a, n) => ({ rx: a.rx + n.rx, tx: a.tx + n.tx }), { rx: 0, tx: 0 });
+  // Hidden sensors (unwired motherboard inputs and the like) stay out of the dashboard and the alerts.
+  const lhm = state.lhmOk ? hiddenSensors.split(state.lhm) : null;
   const sample = {
     ...t,
     at: now,
     uptime: os.uptime(),
     hostname: os.hostname(),
-    sensors: state.lhmOk ? state.lhm : null,
+    sensors: lhm ? lhm.visible : null,
+    sensorsHidden: lhm ? lhm.hidden : [],
     clients: clients.size,
     ping: ping(),
     quotas: quotas(),
@@ -277,6 +282,17 @@ async function api(req, res, pathname) {
     clients.set(res, { ip: clientIp(req), since: Date.now(), deviceId: who.device?.id ?? null });
     req.on("close", () => clients.delete(res));
     return;
+  }
+
+  if (pathname === "/api/sensors/hidden" && req.method === "POST") {
+    const body = await bodyOf(req, res);
+    if (!body) return;
+    if (typeof body.hidden !== "boolean" || !hiddenSensors.set(body.id, body.hidden)) {
+      return json(res, 400, { error: "Sensor inválido ou fixado por PCMON_HIDDEN_SENSORS." });
+    }
+    const who2 = who.local ? "este PC" : `${who.device.name} (${who.device.ip})`;
+    console.log(`[sensores] ${who2} ${body.hidden ? "ocultou" : "voltou a mostrar"} ${body.id}`);
+    return json(res, 200, { ok: true });
   }
 
   if (pathname === "/api/processes" && req.method === "GET") return json(res, 200, procControl.list());

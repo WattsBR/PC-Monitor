@@ -6,10 +6,29 @@ Quem fez cada mudança:
 - **abfa**: colaborador a partir da 1.4.1. Toda mudança dele leva a marca **[abfa]**, aqui e na autoria dos commits.
 
 Itens sem marca são do Walter. Novas entradas entram em *Não lançado* até virarem uma versão
-(a versão sobe no `package.json`, no `README.md` e em `docs/index.html`).
+(a versão sobe no `package.json`, no `README.md`, em `docs/index.html` e em `docs/en/index.html`).
 
 ## Não lançado
 
+## 1.8.3 · a publicar
+
+Versão já no `package.json`; a release sai com a tag `v1.8.3`. O link de download do `README.md` e das duas páginas
+(`docs/index.html`, `docs/en/index.html`) só passa para 1.8.3 depois da release publicada, senão leva a um arquivo que
+ainda não existe.
+
+- Esconder sensores com leitura falsa (card de temperaturas, ícone de olho riscado; *sensores ocultos* no fim do card
+  para mostrar de novo). Placas-mãe que não ligam todas as entradas do chip de sensores aparecem no LibreHardwareMonitor
+  com valores fixos e sem sentido (ex.: Nuvoton NCT6798D da ASUS TUF A520M com 81 e 89 °C com o PC parado), que viravam
+  "o mais quente" e podiam disparar o alerta de 90 °C. O sensor oculto sai do painel e dos alertas; a escolha fica em
+  `sensores-ocultos.json` na pasta de dados (`server/hidden-sensors.mjs`, com testes; rota `POST /api/sensors/hidden`,
+  para este PC e aparelhos pareados, registrada no log). Ids fixos por `PCMON_HIDDEN_SENSORS`. Cada leitura do
+  LibreHardwareMonitor passa a levar o `id` dele (`SensorId`). O *Hide* do LibreHardwareMonitor não serve: o
+  `data.json` dele continua listando todos os sensores.
+- Página do projeto em inglês: <https://wattsbr.github.io/PC-Monitor/en/> (`docs/en/index.html`), com o mesmo visual e
+  a demonstração ao vivo. As duas páginas se ligam pelo menu e pelo rodapé e declaram uma à outra (`hreflang`). Os
+  nomes de botões do painel, que é em português, aparecem como estão, com a tradução ao lado.
+- Notas de versão em inglês em `release-notes/X.Y.Z.md`: o workflow *Release assinada* usa o arquivo no rascunho da
+  release quando ele existe (senão, as notas geradas pelo GitHub).
 - Licença MIT (`LICENSE`).
 - Instalador assinado digitalmente: o workflow *Release assinada* gera o MSI no GitHub Actions, pede a assinatura à
   SignPath Foundation (PCMonitor.exe, agent.ps1 e o MSI), confere as assinaturas e cria a release como rascunho. Sem
