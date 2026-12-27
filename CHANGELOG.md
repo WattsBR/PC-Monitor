@@ -10,11 +10,7 @@ Itens sem marca são do Walter. Novas entradas entram em *Não lançado* até vi
 
 ## Não lançado
 
-## 1.8.3 · a publicar
-
-Versão já no `package.json`; a release sai com a tag `v1.8.3`. O link de download do `README.md` e das duas páginas
-(`docs/index.html`, `docs/en/index.html`) só passa para 1.8.3 depois da release publicada, senão leva a um arquivo que
-ainda não existe.
+## 1.8.3 · 27/12/2026
 
 - Esconder sensores com leitura falsa (card de temperaturas, ícone de olho riscado; *sensores ocultos* no fim do card
   para mostrar de novo). Placas-mãe que não ligam todas as entradas do chip de sensores aparecem no LibreHardwareMonitor
