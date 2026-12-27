@@ -49,6 +49,7 @@ O que já está no repositório:
 
 | Tipo | Nome | Valor |
 |---|---|---|
+| Variable | `SIGNPATH_ATIVO` | `true` (sem ela, ou com outro valor, o workflow gera o MSI **sem assinatura**) |
 | Secret | `SIGNPATH_API_TOKEN` | o API token do passo 3.3 |
 | Variable | `SIGNPATH_ORGANIZATION_ID` | o Organization ID |
 | Variable | `SIGNPATH_PROJECT_SLUG` | só se o slug não for `PC-Monitor` |
@@ -57,7 +58,7 @@ O que já está no repositório:
 ## 5. Primeiro teste (sem publicar nada)
 
 1. Deixe `SIGNPATH_POLICY_SLUG` = `test-signing`.
-2. Em **Actions → Release assinada → Run workflow**, rode na `main`.
+2. Em **Actions → Release → Run workflow**, rode na `main`.
 3. Aprove o pedido no site da SignPath, se ela pedir.
 4. A execução deve terminar verde, mostrando as assinaturas de `PCMonitor-*.msi`, `PCMonitor.exe`, `agent.ps1` e
    `node.exe`. O MSI de teste fica em *Artifacts* da execução e **não** passa no Controle Inteligente (certificado de teste).

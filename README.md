@@ -152,11 +152,12 @@ Nada é instalado sem um clique de alguém no PC. A consulta ao GitHub não envi
 versão instalada (no `User-Agent`). O log da instalação fica em `%LOCALAPPDATA%\PC Monitor\updates\install-<versão>.log`.
 
 **Para publicar uma versão** que os PCs encontrem: aumente `version` no `package.json`, faça o commit na `main` e envie a
-tag `vX.Y.Z` (`git tag vX.Y.Z && git push origin vX.Y.Z`). O workflow [Release assinada](.github/workflows/release.yml)
-gera o MSI, pede a assinatura à SignPath (aprove o pedido no site da SignPath), confere as assinaturas e cria a release
-como **rascunho** com **um único** `PCMonitor-X.Y.Z-x64.msi` assinado. Confira o rascunho e clique em *Publish release*,
-sem marcar *pre-release*. Rascunhos e *pre-releases* são ignorados pela atualização automática. Passo a passo da
-configuração em [docs/assinatura-digital.md](docs/assinatura-digital.md).
+tag `vX.Y.Z` (`git tag vX.Y.Z && git push origin vX.Y.Z`). O workflow [Release](.github/workflows/release.yml)
+gera o MSI e cria a release como **rascunho** com **um único** `PCMonitor-X.Y.Z-x64.msi` e as notas em inglês de
+`release-notes/X.Y.Z.md`. Confira o rascunho e clique em *Publish release*, sem marcar *pre-release*. Rascunhos e
+*pre-releases* são ignorados pela atualização automática. Por padrão o MSI sai **sem assinatura digital**; com a variável
+`SIGNPATH_ATIVO` = `true`, o workflow pede a assinatura à SignPath e confere as assinaturas antes da release (passo a
+passo em [docs/assinatura-digital.md](docs/assinatura-digital.md)).
 Como quem publica uma release passa a entregar programa a todos os PCs, mantenha a verificação em duas etapas ligada nas
 contas com acesso ao repositório.
 
@@ -295,13 +296,18 @@ CHANGELOG.md            o que mudou em cada versão e quem fez
 
 ## Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+**Situação atual: as versões publicadas não têm assinatura digital.** O pedido de assinatura gratuita à
+[SignPath Foundation](https://signpath.org/) ainda não foi aprovado. Sem assinatura, o Windows com o **Controle
+Inteligente de Aplicativos** (Smart App Control) ligado bloqueia o `PCMonitor.exe`, e o SmartScreen avisa "editor
+desconhecido" no download. O MSI de cada versão em [Releases](https://github.com/WattsBR/PC-Monitor/releases) é gerado
+pelo GitHub Actions ([release.yml](.github/workflows/release.yml)) a partir do código deste repositório, e o GitHub
+publica o SHA-256 de cada arquivo da release, conferido pela atualização automática antes de instalar. O `node.exe` que
+vai junto é o binário oficial do Node.js, assinado pela OpenJS Foundation.
 
-O instalador MSI, o `PCMonitor.exe` e o `server\agent.ps1` de cada versão publicada em
-[Releases](https://github.com/WattsBR/PC-Monitor/releases) são assinados com o certificado da SignPath Foundation. O MSI é
-gerado e enviado para assinatura pelo GitHub Actions ([release.yml](.github/workflows/release.yml)), a partir do código deste
-repositório; o que é assinado está em [.signpath/artifact-configuration.xml](.signpath/artifact-configuration.xml). O
-`node.exe` que vai junto é o binário oficial do Node.js, assinado pela OpenJS Foundation.
+O workflow já está pronto para assinar quando houver certificado: com a variável `SIGNPATH_ATIVO` = `true`, ele envia o
+MSI, o `PCMonitor.exe` e o `server\agent.ps1` à SignPath (o que é assinado está em
+[.signpath/artifact-configuration.xml](.signpath/artifact-configuration.xml)) e confere as assinaturas antes da release.
+A política abaixo vale a partir daí.
 
 | Papel | Quem |
 |---|---|

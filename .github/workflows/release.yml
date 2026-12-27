@@ -1,14 +1,16 @@
-# Release assinada: gera o MSI num Windows do GitHub, manda para a SignPath Foundation
-# assinar (PCMonitor.exe e agent.ps1 dentro do MSI, e o próprio MSI), confere as assinaturas
-# e cria a release como RASCUNHO. Publicar o rascunho continua sendo um passo manual.
+# Release: gera o MSI num Windows do GitHub e cria a release como RASCUNHO, com as notas em inglês de
+# release-notes/X.Y.Z.md. Publicar o rascunho continua sendo um passo manual.
 #
-# Dispara com a tag vX.Y.Z (igual à "version" do package.json) ou à mão em Actions.
-# Configuração (Settings → Secrets and variables → Actions), veja docs/assinatura-digital.md:
+# A assinatura digital é opcional e começa DESLIGADA: o MSI sai sem assinatura (o Controle Inteligente de
+# Aplicativos do Windows bloqueia o PCMonitor.exe; as notas da versão avisam). Para assinar pela SignPath
+# Foundation, crie a variável SIGNPATH_ATIVO = true e configure o resto (docs/assinatura-digital.md):
 #   secret   SIGNPATH_API_TOKEN
 #   variável SIGNPATH_ORGANIZATION_ID
 #   variável SIGNPATH_PROJECT_SLUG   (opcional, padrão PC-Monitor)
 #   variável SIGNPATH_POLICY_SLUG    (opcional, padrão release-signing)
-name: Release assinada
+#
+# Dispara com a tag vX.Y.Z (igual à "version" do package.json) ou à mão em Actions (só gera o MSI, sem release).
+name: Release
 
 on:
   push:
@@ -28,7 +30,9 @@ jobs:
     timeout-minutes: 120
     permissions:
       contents: write # criar o rascunho da release
-      actions: read   # a SignPath lê o artefato desta execução
+      actions: read   # a SignPath lê o artefato desta execução (só com SIGNPATH_ATIVO)
+    env:
+      ASSINAR: ${{ vars.SIGNPATH_ATIVO == 'true' }}
     steps:
       - uses: actions/checkout@v5
 
@@ -46,14 +50,30 @@ jobs:
             throw "A tag $env:GITHUB_REF_NAME não bate com a versão $v do package.json"
           }
           "versao=$v" >> $env:GITHUB_OUTPUT
+          Write-Host "Versão $v; assinatura pela SignPath: $env:ASSINAR"
 
       - run: npm ci
       - run: npm test
 
-      - name: Gerar MSI (ainda sem assinatura)
+      - name: Gerar MSI
         run: npm run msi
 
+      # ---------- sem assinatura (padrão) ----------
+
+      - name: Usar o MSI sem assinatura
+        if: env.ASSINAR != 'true'
+        shell: pwsh
+        run: |
+          $msi = Get-Item "installer/out/PCMonitor-${{ steps.versao.outputs.versao }}-x64.msi" -ErrorAction Stop
+          $hash = (Get-FileHash $msi.FullName -Algorithm SHA256).Hash.ToLower()
+          Write-Host "SHA-256: $hash"
+          Write-Host "::warning::MSI sem assinatura digital: o Controle Inteligente de Aplicativos do Windows bloqueia o PCMonitor.exe."
+          "MSI_FINAL=$($msi.FullName)" >> $env:GITHUB_ENV
+
+      # ---------- com assinatura (SIGNPATH_ATIVO = true) ----------
+
       - name: Entregar o MSI à SignPath
+        if: env.ASSINAR == 'true'
         id: upload
         uses: actions/upload-artifact@v4
         with:
@@ -62,6 +82,7 @@ jobs:
           if-no-files-found: error
 
       - name: Assinar na SignPath (espera a aprovação manual no site da SignPath)
+        if: env.ASSINAR == 'true'
         uses: signpath/github-action-submit-signing-request@v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
@@ -76,6 +97,7 @@ jobs:
             version: "${{ steps.versao.outputs.versao }}.0"
 
       - name: Conferir assinaturas (MSI e arquivos dentro dele)
+        if: env.ASSINAR == 'true'
         shell: powershell
         env:
           POLITICA: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
@@ -105,16 +127,19 @@ jobs:
 
           $hash = (Get-FileHash $msi.FullName -Algorithm SHA256).Hash.ToLower()
           Write-Host "SHA-256: $hash"
-          "MSI_ASSINADO=$($msi.FullName)" >> $env:GITHUB_ENV
+          "MSI_FINAL=$($msi.FullName)" >> $env:GITHUB_ENV
 
-      - name: Guardar MSI assinado nesta execução
+      # ---------- release ----------
+
+      - name: Guardar o MSI desta execução
         uses: actions/upload-artifact@v4
         with:
-          name: msi-assinado
-          path: ${{ env.MSI_ASSINADO }}
+          name: msi
+          path: ${{ env.MSI_FINAL }}
+          if-no-files-found: error
 
       - name: Criar rascunho da release
-        if: github.ref_type == 'tag' && !contains(vars.SIGNPATH_POLICY_SLUG, 'test')
+        if: github.ref_type == 'tag' && !(env.ASSINAR == 'true' && contains(vars.SIGNPATH_POLICY_SLUG, 'test'))
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -122,12 +147,12 @@ jobs:
           $tag = $env:GITHUB_REF_NAME
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {
-            # A release já existe (criada à mão): troca o MSI pelo assinado.
-            gh release upload $tag "$env:MSI_ASSINADO" --clobber
+            # A release já existe (criada à mão): troca o MSI pelo desta execução.
+            gh release upload $tag "$env:MSI_FINAL" --clobber
           } else {
             # Notas em inglês de release-notes/X.Y.Z.md; sem o arquivo, as notas geradas pelo GitHub.
             $notas = "release-notes/$($tag.TrimStart('v')).md"
             [string[]]$corpo = if (Test-Path $notas) { '--notes-file', $notas } else { '--generate-notes' }
-            gh release create $tag "$env:MSI_ASSINADO" --draft --title "PC Monitor $($tag.TrimStart('v'))" @corpo
+            gh release create $tag "$env:MSI_FINAL" --draft --title "PC Monitor $($tag.TrimStart('v'))" @corpo
           }
           if ($LASTEXITCODE) { throw "gh falhou ($LASTEXITCODE)" }

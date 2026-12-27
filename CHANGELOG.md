@@ -27,13 +27,14 @@ ainda não existe.
 - Página do projeto em inglês: <https://wattsbr.github.io/PC-Monitor/en/> (`docs/en/index.html`), com o mesmo visual e
   a demonstração ao vivo. As duas páginas se ligam pelo menu e pelo rodapé e declaram uma à outra (`hreflang`). Os
   nomes de botões do painel, que é em português, aparecem como estão, com a tradução ao lado.
-- Notas de versão em inglês em `release-notes/X.Y.Z.md`: o workflow *Release assinada* usa o arquivo no rascunho da
+- Notas de versão em inglês em `release-notes/X.Y.Z.md`: o workflow *Release* usa o arquivo no rascunho da
   release quando ele existe (senão, as notas geradas pelo GitHub).
 - Licença MIT (`LICENSE`).
-- Instalador assinado digitalmente: o workflow *Release assinada* gera o MSI no GitHub Actions, pede a assinatura à
-  SignPath Foundation (PCMonitor.exe, agent.ps1 e o MSI), confere as assinaturas e cria a release como rascunho. Sem
-  assinatura, o Controle Inteligente de Aplicativos do Windows bloqueia o PCMonitor.exe. Passo a passo em
-  `docs/assinatura-digital.md`.
+- Workflow *Release* (antes *Release assinada*): gera o MSI no GitHub Actions e cria a release como rascunho. A
+  assinatura pela SignPath Foundation (PCMonitor.exe, agent.ps1 e o MSI, com conferência das assinaturas) fica
+  **desligada** até a variável `SIGNPATH_ATIVO` = `true`, porque a SignPath ainda não aprovou o projeto. Sem
+  assinatura, o Controle Inteligente de Aplicativos do Windows bloqueia o PCMonitor.exe; as notas da 1.8.3 avisam.
+  Passo a passo da assinatura em `docs/assinatura-digital.md`.
 - README: seções *Code signing policy* e *Privacidade*; publicação de versões passa a ser pela tag `vX.Y.Z`.
 - Política de privacidade (em inglês) na página do projeto: `docs/privacy.html`.
 - **[abfa]** Cotas de IA dizem quando a cota acaba no ritmo atual. Com o uso mais de 10 pontos acima do ritmo uniforme e
