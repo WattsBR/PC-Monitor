@@ -1,6 +1,6 @@
 import * as React from "react";
 import {
-  ArrowDown, ArrowUp, BatteryCharging, BatteryFull, BatteryMedium, Cpu, Eye, EyeOff, Fan, HardDrive, Moon,
+  ArrowDown, ArrowUp, BatteryCharging, ExternalLink, BatteryFull, BatteryMedium, Cpu, Eye, EyeOff, Fan, HardDrive, Moon,
   ListTree, Maximize2, MemoryStick, Plug, QrCode, RefreshCw, Sun, Thermometer, Unlink, Users, Wifi, WifiOff, XCircle,
 } from "lucide-react";
 import { BigValue, Card, CardHeader, CardLabel, KV, Pill } from "@/components/ui/card";
@@ -59,6 +59,8 @@ function ForgetButton() {
   );
 }
 
+const PROJECT_URL = "https://wattsbr.github.io/PC-Monitor/";
+
 const OEM_JUNK = /to be filled|system product name|default string|not applicable|^system$|^none$|^o\.?e\.?m\.?$/i;
 
 /** Model shown under the hostname; home-built PCs carry placeholder text, so fall back to the motherboard. */
@@ -74,21 +76,54 @@ function Header({ snap, t, connected, me, update, onDesk, onPair }: { snap: Snap
   const primary = primaryAdapter(t, snap.lan);
   const NetIcon = primary ? netTypeIcon[primary.type] : Wifi;
   return (
-    <header className="flex flex-col gap-4 pb-2 lg:flex-row lg:items-center lg:justify-between">
-      <div className="min-w-0">
+    <header className="flex flex-col gap-3 pb-2">
+      {/* App bar: product name and version on the left, the project page on the right. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-border pb-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <img src="/icon-192.png" alt="" className="size-6 rounded-md" />
+          <span className="text-[15px] font-semibold tracking-[-0.02em]">PC Monitor</span>
+          <span className="truncate text-[12px] text-muted-foreground/70" title="Versão do PC Monitor e data em que ela foi gerada">
+            {versionLabel(me.version, __BUILD_DATE__).replace(/^PC Monitor /, "")}
+            {me.local && <UpdateCheck update={update} />}
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+        <a
+          href={PROJECT_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground underline decoration-border underline-offset-2 transition-colors hover:text-foreground hover:decoration-foreground"
+          title="Página do PC Monitor: download, novidades e perguntas frequentes"
+        >
+          {PROJECT_URL.replace("https://", "")}
+          <ExternalLink className="size-3.5" />
+        </a>
+        <span className="mx-1 h-5 w-px bg-border" aria-hidden />
+        <button type="button" className={iconBtn} onClick={onDesk} title="Tela cheia, compacta, ideal para um celular fixo na mesa">
+          <Maximize2 className="size-3.5" />
+          Modo painel
+        </button>
+        <button
+          type="button"
+          onClick={toggle}
+          aria-label={dark ? "Usar tema claro" : "Usar tema escuro"}
+          className="inline-flex size-8 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+        </button>
+        </div>
+      </div>
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
         <div className="flex items-center gap-2.5">
           <span className={cn("relative inline-flex size-2 rounded-full", connected ? "bg-c-green" : "bg-destructive")}>
             {connected && <span className="absolute inset-0 animate-ping rounded-full bg-c-green opacity-60" />}
           </span>
-          <h1 className="truncate text-[26px] font-semibold tracking-[-0.03em]">{t.hostname}</h1>
+          <h1 className="truncate text-[26px] font-semibold tracking-[-0.03em]" title="Computador monitorado">{t.hostname}</h1>
         </div>
-        <p className="mt-1 text-[13px] text-muted-foreground">
+        <p className="text-[13px] text-muted-foreground">
           {[systemName(s), s?.os.caption && `${s.os.caption.replace("Microsoft ", "")} ${s.os.build}`, `ligado há ${duration(t.uptime)}`]
             .filter(Boolean).join(" · ")}
-        </p>
-        <p className="mt-0.5 text-[12px] text-muted-foreground/70" title="Versão do PC Monitor e data em que ela foi gerada">
-          {versionLabel(me.version, __BUILD_DATE__)}
-          {me.local && <UpdateCheck update={update} />}
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -120,18 +155,7 @@ function Header({ snap, t, connected, me, update, onDesk, onPair }: { snap: Snap
             <ForgetButton />
           </>
         )}
-        <button type="button" className={iconBtn} onClick={onDesk} title="Tela cheia, compacta, ideal para um celular fixo na mesa">
-          <Maximize2 className="size-3.5" />
-          Modo painel
-        </button>
-        <button
-          type="button"
-          onClick={toggle}
-          aria-label={dark ? "Usar tema claro" : "Usar tema escuro"}
-          className="inline-flex size-8 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
-        </button>
+      </div>
       </div>
     </header>
   );
@@ -465,7 +489,9 @@ function HiddenSensors({ hidden, busy, error, onShow }: { hidden: HiddenSensor[]
   );
 }
 
-function ThermalsCard({ t, lhmUrl, lhmOn, className }: { t: Tick; lhmUrl: string; lhmOn: boolean; className?: string }) {
+function ThermalsCard({ t, lhmUrl, lhmOn: lhmAtOpen, className }: { t: Tick; lhmUrl: string; lhmOn: boolean; className?: string }) {
+  const lhmOn = t.lhm?.connected ?? lhmAtOpen;
+  const lhmRunning = t.lhm?.running ?? false;
   const tip = useTip();
   const sensors = t.sensors ?? [];
   const lhmTemps = lhmReadings(sensors);
@@ -556,10 +582,12 @@ function ThermalsCard({ t, lhmUrl, lhmOn, className }: { t: Tick; lhmUrl: string
             </div>
           ))}
         </div>
-      ) : lhmOn ? (
-        <p className="mt-auto flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+      ) : lhmOn ? null : lhmRunning ? (
+        <p className="mt-auto flex items-start gap-2 text-xs leading-relaxed text-muted-foreground" title={`O PC Monitor lê ${lhmUrl}.`}>
           <Fan className="mt-0.5 size-3.5 shrink-0" />
-          <span>LibreHardwareMonitor conectado. Nenhum cooler informado, o que é comum em notebooks, onde o fabricante controla as ventoinhas.</span>
+          <span>
+            O LibreHardwareMonitor está aberto, mas o servidor web dele está desligado: ative <i>Options → Remote Web Server</i>.
+          </span>
         </p>
       ) : (
         <p
@@ -739,6 +767,9 @@ function CoresCard({ s, t, history, className }: { s: StaticInfo | null; t: Tick
 /* ---------------- storage ---------------- */
 
 function DisksCard({ s, t, className }: { s: StaticInfo | null; t: Tick; className?: string }) {
+  const disks = s?.disks ?? [];
+  const nvme = disks.filter((d) => d.bus === "NVMe").length;
+  const m2 = s?.storage?.m2Slots ?? null;
   return (
     <Card className={cn("flex flex-col gap-4", className)} aria-label="Armazenamento">
       <CardHeader>
@@ -761,9 +792,23 @@ function DisksCard({ s, t, className }: { s: StaticInfo | null; t: Tick; classNa
           </div>
         );
       })}
-      {s?.disks.map((d, i) => (
-        <KV key={`${d.model}-${i}`} k={[d.media, d.bus].filter(Boolean).join(" · ") || "Disco"} v={`${d.model} · ${d.health ?? ""}`} className={i === 0 ? "mt-auto" : undefined} />
-      ))}
+      <div className="mt-auto">
+        <KV
+          k={<span title="Slots M.2 que aceitam SSD, segundo a tabela SMBIOS da BIOS. Ocupados = SSDs NVMe instalados.">Slots M.2 (NVMe)</span>}
+          v={m2 != null
+            ? `${m2} no total · ${Math.min(nvme, m2)} ${nvme === 1 ? "ocupado" : "ocupados"} · ${Math.max(0, m2 - nvme)} ${m2 - nvme === 1 ? "livre" : "livres"}`
+            : nvme ? `${nvme} SSD NVMe instalado${nvme === 1 ? "" : "s"} · total não informado pela BIOS` : "não informado pela BIOS"}
+          wrap
+        />
+        {disks.map((d, i) => (
+          <KV
+            key={`${d.model}-${i}`}
+            k={<span className="pl-3">{[d.media, d.bus].filter(Boolean).join(" · ") || "Disco"}</span>}
+            v={[d.model, d.size ? bytes(d.size, 0) : null, d.health].filter(Boolean).join(" · ")}
+            wrap
+          />
+        ))}
+      </div>
     </Card>
   );
 }
@@ -817,10 +862,10 @@ function NetworkCard({ t, history, lan, className }: { t: Tick; history: Snapsho
         </div>
       )}
       <MirrorWave
-        up={history.map((h) => h.rx)}
-        down={history.map((h) => h.tx)}
-        labels={["Download", "Upload"]}
-        colors={{ up: ["var(--c-violet)", "var(--c-cyan)"], down: ["var(--c-amber)", "var(--c-pink)"] }}
+        up={history.map((h) => h.tx)}
+        down={history.map((h) => h.rx)}
+        labels={["Upload", "Download"]}
+        colors={{ up: ["var(--c-amber)", "var(--c-pink)"], down: ["var(--c-violet)", "var(--c-cyan)"] }}
         format={bits}
         className="min-h-[96px]"
       />
@@ -909,7 +954,7 @@ function ProcessesCard({ t, className }: { t: Tick; className?: string }) {
         className="mt-auto inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-border text-[13px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
       >
         <ListTree className="size-3.5" />
-        Todos os {t.processCount} processos · encerrar
+        Todos os processos · selecione para encerrar
       </button>
       {pick && <EndProcessDialog proc={pick} onClose={() => setPick(null)} />}
       {all && <AllProcessesDialog onClose={() => setAll(false)} />}
@@ -928,17 +973,20 @@ function SystemStrip({ s, t, snap, version, className }: { s: StaticInfo | null;
     ["Último boot", s ? new Date(s.os.boot).toLocaleString("pt-BR") : "—"],
     ["Socket", s?.cpu.socket ?? "—"],
     ["Amostragem", `${t.sampleMs} ms · PC Monitor ${version}`],
-    ["LibreHardwareMonitor", snap.lhm.connected ? "conectado" : "não detectado"],
+    ["LibreHardwareMonitor", (t.lhm?.connected ?? snap.lhm.connected) ? "conectado" : t.lhm?.running ? "aberto, servidor web desligado" : "não detectado"],
     ["Endereços", snap.lan.map((a) => a.address).join(", ") || "—"],
   ];
   return (
-    <Card className={cn("grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4", className)} aria-label="Sistema">
-      {items.map(([k, v]) => (
-        <div key={k} className="min-w-0">
-          <div className="text-xs text-muted-foreground">{k}</div>
-          <div className="mt-1 truncate font-mono text-[13px] tracking-[-0.03em]" title={v}>{v}</div>
-        </div>
-      ))}
+    <Card className={cn("flex flex-col gap-4", className)} aria-label="Informações gerais">
+      <CardLabel>Informações gerais</CardLabel>
+      <div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+        {items.map(([k, v]) => (
+          <div key={k} className="min-w-0">
+            <div className="text-xs text-muted-foreground">{k}</div>
+            <div className="mt-1 truncate font-mono text-[13px] tracking-[-0.03em]" title={v}>{v}</div>
+          </div>
+        ))}
+      </div>
     </Card>
   );
 }

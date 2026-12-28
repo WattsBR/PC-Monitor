@@ -137,7 +137,7 @@ export function QuotasCard({ t, className }: { t: Tick; className?: string }) {
       ) : (
         <p className="text-sm text-muted-foreground">Indisponível.</p>
       )}
-      <p className="mt-auto text-[11px] leading-relaxed text-muted-foreground">
+      <p className="mt-auto text-[13px] leading-relaxed text-muted-foreground">
         A marca na barra é o ritmo uniforme: à esquerda dela, sobra cota até a renovação. Bem acima dele, o cartão diz
         quando a cota acaba se o uso continuar no mesmo ritmo. Claude: login do Claude Code, consultado a cada 3 min.
         Codex: último registro local do Codex CLI, atualizado quando você o usa.

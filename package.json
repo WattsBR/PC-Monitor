@@ -2,7 +2,7 @@
   "name": "pc-monitor",
   "private": true,
   "license": "MIT",
-  "version": "1.8.3",
+  "version": "1.8.4",
   "type": "module",
   "scripts": {
     "dev": "concurrently -k -n server,web \"node server/index.mjs\" \"vite\"",

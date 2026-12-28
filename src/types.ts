@@ -11,6 +11,8 @@ export type StaticInfo = {
   /** luid/vram/vendor come from DXGI (agent 1.4+); older agents send only the WMI fields. */
   gpus: { name: string; driver: string; width: number; height: number; refresh: number; luid?: string; vram?: number; vendor?: string }[];
   disks: { model: string; size: number; media?: string; bus?: string; health?: string }[];
+  /** M.2 slots that take SSDs, from the SMBIOS tables (agent 1.8.4+); null when the BIOS lists none. */
+  storage?: { m2Slots: number | null };
   battery: null | {
     name: string; deviceId: string; manufacturer?: string; chemistry?: string;
     designCapacity?: number; fullChargeCapacity?: number; cycleCount?: number;
@@ -78,6 +80,8 @@ export type Tick = {
   processCount: number;
   powerPlan: string | null;
   sensors: Sensor[] | null;
+  /** LibreHardwareMonitor state, live (agent 1.8.4+). */
+  lhm?: { connected: boolean; running: boolean };
   /** Sensors the user hid: out of `sensors` and of the alerts. Missing on servers older than 1.8.3. */
   sensorsHidden?: HiddenSensor[];
   ping: Ping | null;

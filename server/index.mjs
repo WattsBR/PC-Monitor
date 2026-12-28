@@ -120,6 +120,9 @@ function onTick(tick) {
     hostname: os.hostname(),
     sensors: lhm ? lhm.visible : null,
     sensorsHidden: lhm ? lhm.hidden : [],
+    // Sent every tick (the snapshot is only read when the page opens): "running" tells an installed
+    // LibreHardwareMonitor whose Remote Web Server is off apart from one that isn't open at all.
+    lhm: { connected: state.lhmOk, running: state.procs.list.some((p) => /^LibreHardwareMonitor$/i.test(p.name)) },
     clients: clients.size,
     ping: ping(),
     quotas: quotas(),

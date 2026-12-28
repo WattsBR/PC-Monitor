@@ -87,6 +87,35 @@ if (-not $gpus.Count) {
   })
 }
 
+# M.2 slots for SSDs, from the raw SMBIOS tables (type 9 = system slot). Win32_SystemSlot hides the slot type.
+# 0x17 = M.2 Socket 2 (key B) and 0x18 = M.2 Socket 3 (key M) take SSDs; 0x15/0x16 (Socket 1) are for Wi-Fi.
+# Desktop boards often file M.2 as plain PCIe slots, so a designation like "M2_1" also counts.
+# The "in use" byte is unreliable (laptops report every slot as free), so occupancy comes from the disks.
+function Get-M2Slots {
+  $raw = (Get-CimInstance -Namespace root\wmi -ClassName MSSmBios_RawSMBiosTables -ErrorAction Stop).SMBiosData
+  $count = 0; $i = 0
+  while ($i -lt $raw.Length - 4) {
+    $type = $raw[$i]; $len = $raw[$i + 1]
+    if ($len -lt 4) { break }
+    $j = $i + $len; $strings = @(); $sb = New-Object System.Text.StringBuilder
+    while ($j -lt $raw.Length - 1 -and -not ($raw[$j] -eq 0 -and $raw[$j + 1] -eq 0)) {
+      if ($raw[$j] -eq 0) { $strings += $sb.ToString(); $null = $sb.Clear() } else { $null = $sb.Append([char]$raw[$j]) }
+      $j++
+    }
+    $strings += $sb.ToString()
+    if ($type -eq 9 -and $len -ge 8) {
+      $name = if ($raw[$i + 4] -gt 0) { $strings[$raw[$i + 4] - 1] } else { '' }
+      $slotType = $raw[$i + 5]
+      if ($slotType -in 0x17, 0x18 -or ($slotType -notin 0x15, 0x16 -and $name -match 'M\.?2')) { $count++ }
+    }
+    if ($type -eq 127) { break }
+    $i = $j + 2
+  }
+  $count
+}
+$m2Slots = $null
+try { $m2Slots = Get-M2Slots } catch { }
+
 $physDisks = @(Get-CimInstance -Namespace root\microsoft\windows\storage MSFT_PhysicalDisk | ForEach-Object {
   @{ model = $_.FriendlyName; size = [double]$_.Size
      media = @{ 3 = 'HDD'; 4 = 'SSD'; 5 = 'SCM' }[[int]$_.MediaType]
@@ -128,6 +157,7 @@ Emit 'static' @{
               installed = [double](($modules | ForEach-Object { $_.capacity }) | Measure-Object -Sum).Sum }
   gpus = $gpus
   disks = $physDisks
+  storage = @{ m2Slots = $(if ($m2Slots) { $m2Slots } else { $null }) }
   battery = $battery
 }
 
