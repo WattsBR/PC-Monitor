@@ -6,7 +6,7 @@ Painel em tempo real dos recursos deste PC, acessível por qualquer aparelho da 
 
 ## Download
 
-Baixe o instalador **[PCMonitor-1.8.3-x64.msi](https://github.com/WattsBR/PC-Monitor/releases/latest/download/PCMonitor-1.8.3-x64.msi)**
+Baixe o instalador **[PCMonitor-1.8.4-x64.msi](https://github.com/WattsBR/PC-Monitor/releases/latest/download/PCMonitor-1.8.4-x64.msi)**
 (Windows 10/11 64 bits, ~20 MB; não precisa de Node.js). Todas as versões ficam em [Releases](https://github.com/WattsBR/PC-Monitor/releases).
 
 1. Abra o `.msi` e confirme a permissão de administrador (só na instalação).
@@ -238,7 +238,7 @@ Log do servidor: `%LOCALAPPDATA%\PC Monitor\server.log`. Instalação silenciosa
 | Bateria: %, carregando/descarregando, W, tensão, tempo restante, saúde, desgaste, ciclos, química | WMI `root\wmi BatteryStatus`, `powercfg /batteryreport` |
 | Temperaturas (zonas ACPI) | PDH `Thermal Zone Information` |
 | GPU: cada placa separada (integrada e dedicada), carga por engine incluindo CUDA, memória dedicada usada / VRAM total, compartilhada, driver, tela | DXGI (lista as placas e o LUID), PDH `GPU Engine` / `GPU Adapter Memory` |
-| Discos: uso, leitura/escrita, atividade, modelo e saúde | PDH `PhysicalDisk`, `MSFT_PhysicalDisk` |
+| Discos: uso, leitura/escrita, atividade, modelo, capacidade e saúde; slots M.2 para SSD (total, ocupados, livres) | PDH `PhysicalDisk`, `MSFT_PhysicalDisk`, tabela SMBIOS (`MSSmBios_RawSMBiosTables`, tipo 9) |
 | Rede: download/upload, velocidade do link; tipo de conexão (Wi-Fi ou Ethernet), adaptador, IP deste PC, gateway, DNS, rede Wi-Fi (SSID, banda, padrão, sinal) | PDH `Network Interface`, `MSFT_NetAdapter`, `Win32_NetworkAdapterConfiguration`, `netsh wlan` |
 | Processos: top por CPU ou por RAM privada, lista completa, encerrar (fechar ou forçar) | PDH `Process V2`, `taskkill` |
 | Latência de internet, jitter e perda | conexão TCP a `1.1.1.1:443` a cada 3 s |
@@ -255,6 +255,8 @@ O Windows não expõe RPM de cooler nem a temperatura do die sem um driver. Para
 
 O servidor detecta automaticamente `http://127.0.0.1:8085/data.json` e o painel passa a mostrar coolers, temperaturas de CPU/GPU/SSD e potência.
 Em notebooks, a leitura dos fans depende do suporte do LibreHardwareMonitor ao controlador do fabricante.
+O estado é conferido a cada segundo: se o LibreHardwareMonitor for aberto depois do painel, os sensores aparecem sozinhos, e
+se ele estiver aberto com o *Remote Web Server* desligado, o card de temperaturas avisa para ativá-lo.
 
 **Sensores com leitura falsa.** Muitas placas-mãe não ligam todas as entradas do chip de sensores, e o LibreHardwareMonitor
 mostra as desligadas com valores fixos e sem sentido (ex.: 80 a 90 °C com o PC parado). Passe o mouse sobre o sensor no card

@@ -10,6 +10,8 @@ Itens sem marca são do Walter. Novas entradas entram em *Não lançado* até vi
 
 ## Não lançado
 
+## 1.8.4 · 28/12/2026
+
 - Cabeçalho em duas linhas: em cima o nome **PC Monitor** com a versão e, à direita, o link da página do projeto
   (<https://wattsbr.github.io/PC-Monitor/>) junto de *Modo painel* e do tema; embaixo o nome do computador monitorado na
   mesma linha da descrição, com os botões ao lado.
@@ -25,10 +27,11 @@ Itens sem marca são do Walter. Novas entradas entram em *Não lançado* até vi
   e continuava pedindo a instalação se ele fosse aberto depois. Com ele conectado, o rodapé some; aberto com o *Remote
   Web Server* desligado, o rodapé diz para ativá-lo (o servidor procura o processo `LibreHardwareMonitor`).
 - A última seção do painel se chama **Informações gerais**.
-
 - Workflow *Release*: quando o rascunho da versão já existe, além de trocar o MSI ele passa a atualizar as notas a partir
   de `release-notes/X.Y.Z.md`. Antes as notas antigas ficavam, e foi preciso colar o texto novo à mão na 1.8.3. Releases
   já publicadas continuam só com o MSI trocado, para não apagar edições feitas no site.
+- Notas da versão em `release-notes/1.8.4.md`; versão 1.8.4 no `package.json`, no `README.md` e nas duas páginas
+  do projeto, que ganharam a pergunta *Cabe mais um SSD no meu PC?*.
 
 ## 1.8.3 · 27/12/2026
 
